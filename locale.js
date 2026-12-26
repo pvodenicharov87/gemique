@@ -1,4 +1,4 @@
-import {core,prefix,metadata} from './seo.js'
+import {core,prefix,metadata,editorial} from './seo.js'
 import {validCategory} from './salon.js'
 import {badge} from './badge.js'
 import {reviewed} from './reviewed.js'
@@ -78,7 +78,7 @@ export async function products(items,lang,env,detail){
  const word=t=>lang==='bg'?bgWords.get(t):null
  for(const x of items)for(const k of terms)for(const t of (x[k]||'').split(' · '))if(t&&!word(t))words.add(t)
  const convert=async s=>env.GOOGLE_TRANSLATE_KEY&&s.length?translate(env,lang,s):v=>v
- const tr=await convert([...words].sort())
+ const tr=editorial(await convert([...words].sort()),lang)
  for(const x of items){
   x.originalType=x.type
   x.originalStones=x.stones
@@ -133,7 +133,7 @@ export async function page(source,env,u){
  if(!bg&&lang!=='en'){
   const texts=[...labels]
   template(source,v=>{texts.push(v);return v})
-  try{t=await translate(env,lang,texts);source=template(source,t)}
+  try{t=editorial(await translate(env,lang,texts),lang);source=template(source,t)}
   catch{lang='en'}
  }
  return {source,lang,list,t}
@@ -193,7 +193,7 @@ export function finish(body,state,u,res,machine){
  const canonical=c=>'https://gemique.be'+prefix(c)+route+(id?'?piece='+encodeURIComponent(id):category?'?category='+category:'')+(core.includes(c)?'':(id||category?'&':'?')+'lang='+c)
  const links=core.map(c=>'<link rel="alternate" hreflang="'+(c==='nl'?'nl-BE':c)+'" href="'+escape(canonical(c))+'">').join('')
  const head='<script>('+detect+')('+safeJSON(list.map(x=>x[0]))+')</script><link rel="canonical" href="'+escape(canonical(lang))+'">'+links+'<link rel="alternate" hreflang="x-default" href="'+escape(canonical('en'))+'">'
- body=metadata(body,lang,route,state.piece,escape)
+ body=metadata(body.replace('GEMIQUE · V0.39','GEMIQUE · V0.41'),lang,route,state.piece,escape)
  const css='<style>#locale-open,#locales button{border:0;background:none;color:#eee0fc;letter-spacing:1px;cursor:pointer;min-height:44px;padding:4px;font:13px Arial}#locales{width:min(360px,86vw);padding:0;background:#110e16;color:#f4edf9;border:1px solid #55435d;border-radius:12px;max-height:85dvh}#locales::backdrop{background:#050308bb}#locales article{padding:18px}#locales button{float:right;font-size:23px;width:44px}#locales h2{font:23px Georgia;margin:9px 0 18px}#locales input{font:16px Arial;color:white;background:#211927;border:1px solid #594461;padding:12px;width:100%;box-sizing:border-box}#locales section{display:block;overflow:auto;max-height:51dvh;padding:0;margin:8px 0 0;min-height:0}#locales a:not([hidden]){display:block;text-align:start;padding:13px;font:16px Georgia;color:#eee4f3;text-decoration:none}#locales a:hover,#locales a[aria-current]{background:#35273e}#locales a:nth-child(7){border-bottom:1px solid #61486d}#slides{direction:ltr}html[lang] nav a{white-space:normal;overflow-wrap:anywhere}</style>'
  const menu='<div class="languages"><button type="button" id="locale-open" aria-haspopup="dialog" aria-label="'+escape(bg?'Език':t('All languages'))+'">◎ '+lang.toUpperCase()+' ▾</button></div>'
  const dialog='<dialog id="locales"><article><button type="button" aria-label="Close">×</button><h2>'+escape(bg?'Всички езици':t('All languages'))+'</h2><input type="search" aria-label="Language" placeholder="'+escape(bg?'Търсене на език':t('Search languages'))+'"><section></section></article></dialog><script>('+selectLanguage+')('+safeJSON(list)+','+safeJSON(lang)+')</script>'

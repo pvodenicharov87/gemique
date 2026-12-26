@@ -50,3 +50,12 @@ export function metadata(body,lang,route,piece,esc){
  const brief=desc.length>158?desc.slice(0,155).replace(/\s+\S*$/,'')+'…':desc
  return body.replace(/<title>[^<]*<\/title>/i,()=>'<title>'+esc(title)+' | GEMIQUE</title>').replace(/<meta name="description"[^>]*>/i,()=>'<meta name="description" content="'+esc(brief)+'">')
 }
+const dutch=new Map(Object.entries({
+ 'HOME':'Home','OUR PHILOSOPHY':'Onze filosofie','OUR CREATIONS':'Onze creaties','AVAILABLE EXCLUSIVES':'Beschikbare juwelen','THE PRIVATE ATELIER':'Privéatelier','THE ARTIST':'De ontwerpster','THE ARTIST BEHIND GEMIQUE':'De ontwerpster achter GEMIQUE',
+ 'Created once.':'Eén keer gemaakt.','Never repeated.':'Nooit herhaald.','The art of being unique':'De kunst van het unieke','Discover the essence of GEMIQUE':'Ontdek wat GEMIQUE kenmerkt','A legacy of unique artistry':'Unieke juwelen, met de hand gemaakt in België','Available Exclusives':'Beschikbare juwelen','Exceptional pieces awaiting their owner':'Ontdek welke unieke stukken nog beschikbaar zijn','The Private Atelier':'Privéatelier','Where inspiration becomes art':'Waar jouw idee vorm krijgt','Discover the artist':'Maak kennis met Galline',
+ 'Back':'Terug','Previous':'Vorige','Next':'Volgende','Jewellery set':'Juwelenset','Sets':'Juwelensets','Type':'Soort juweel','Ask about this creation':'Stel een vraag over dit juweel','Request a creation inspired by this piece':'Laat je inspireren door dit juweel en vraag je eigen ontwerp aan','All languages':'Alle talen','Search languages':'Zoek een taal'
+}))
+export function editorial(t,lang){
+ if(lang!=='nl')return t
+ return s=>dutch.has(s.trim())?s.replace(s.trim(),()=>dutch.get(s.trim())):t(s)
+}
