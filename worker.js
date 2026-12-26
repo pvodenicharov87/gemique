@@ -1,3 +1,4 @@
+import {page,products,finish,overrideFields,overrides} from './locale.js'
 const enc=new TextEncoder();const html=(body,status=200,headers={})=>new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GEMIQUE · Administration</title><style>body{background:#100d13;color:#e5dce9;font:16px Georgia,serif;margin:0;padding:32px 18px}main{max-width:760px;margin:6vh auto}h1{letter-spacing:.13em;color:#e2dce6}small,p{color:#c3a9dc}form,section{border:1px solid #55435d;padding:24px;margin:20px 0}label{display:block;margin:16px 0}input,select,textarea{display:block;width:100%;box-sizing:border-box;padding:12px;background:#19121f;color:white;border:1px solid #705781;margin-top:8px}textarea{min-height:110px}button:disabled{opacity:.45}button,a{color:#e5dce9}button{background:#392644;border:1px solid #a68bb8;padding:12px 20px;cursor:pointer}article{border-bottom:1px solid #55435d;padding:16px 0}</style><main><small>GEMIQUE · PRIVATE ADMINISTRATION</small>'+body+'</main></html>',{status,headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow',...headers}});async function sign(value,key){const k=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(value))),b=>b.toString(16).padStart(2,'0')).join('')}function eq(a,b){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}const login=(msg='')=>html('<h1>GEMIQUE</h1><p>Administrator access · V0.31</p><form method="post" action="/admin/login"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button><p>'+msg+'</p></form><a href="/">Return to boutique</a>');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const types=['Necklace','Bracelet','Earrings','Ring','Brooch','Pendant','Jewellery set','Other'],statuses=['Portfolio','Available','Reserved','Sold'];
@@ -27,13 +28,13 @@ const responsive=`<style id="gemique-mobile">
 .piece .turn{position:static;width:44px;height:44px;margin:10px 6px 0}
 }
 </style>`
-function gallery(x,bg,img){
+function gallery(x,bg,img,T){
  if(!x.photos.length)return ''
  const count=x.photos.length
  return `<div style="position:relative;margin:24px 0">
  <div id="slides" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none">${x.photos.map((_,i)=>`<img style="flex:0 0 100%;min-width:0;width:100%;object-fit:contain;scroll-snap-align:start" src="${img(x,i)}" alt="${esc(x.name)} ${i+1}">`).join('')}</div>
  ${count>1?`<style>.turn{position:absolute;top:45%;background:#160f1ece;color:white;border:1px solid #80678b;border-radius:50%;width:42px;height:42px;font-size:26px;cursor:pointer}#thumbs{display:flex;gap:9px;overflow:auto;margin-top:12px}#thumbs button{padding:2px;background:none;border:1px solid transparent;cursor:pointer}#thumbs button[aria-current=true]{border-color:#c591ee}</style>
- <button class="turn" style="left:4px" aria-label="${bg?'Предишна':'Previous'}" onclick="showPic(-1)">‹</button><button class="turn" style="right:4px" aria-label="${bg?'Следваща':'Next'}" onclick="showPic(1)">›</button>
+ <button class="turn" style="left:4px" aria-label="${bg?'Предишна':T('Previous')}" onclick="showPic(-1)">‹</button><button class="turn" style="right:4px" aria-label="${bg?'Следваща':T('Next')}" onclick="showPic(1)">›</button>
  <div id="thumbs">${x.photos.map((_,i)=>`<button aria-current="${i===0}" onclick="showPic(0,${i})"><img style="width:68px;height:68px;object-fit:contain" src="${img(x,i)}" alt="${i+1}"></button>`).join('')}</div>
  <script>
  const track=document.getElementById('slides'),tiles=document.getElementById('thumbs').children;
@@ -164,6 +165,7 @@ function editor(x={},ready=false,category='Portfolio'){
  ${select('type','Jewellery', ['',...types],x.type)}
  ${fields.slice(1,4).map(([k,l])=>picker(k,l,x[k])).join('')}
  <label>Description (EN)<textarea name="description">${esc(x.description)}</textarea></label>
+ ${overrideFields(x,esc)}
  <p>Upload once for mobile and desktop. The full photo stays visible. Portrait (4:5) works especially well on phones.</p><fieldset><legend>1 · Main photo</legend>
 <style>#primary img,#extras img{display:block;width:100%;height:145px;object-fit:contain;margin:8px 0}#primary img{height:auto;max-height:70svh}
 @media(max-width:760px){body{padding:14px 10px}main{margin:18px auto}form,section{padding:12px}fieldset{padding:10px}input,textarea,select,button{font-size:16px;min-height:44px}input[type=checkbox],input[type=radio]{min-height:0}#publish{display:block;width:100%;padding:16px;font-weight:bold}#extras{grid-template-columns:repeat(2,minmax(0,1fr))}}#extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}#extras button,#primary button{padding:9px;margin:3px}input:disabled{opacity:.55}summary{font-size:18px}</style>
@@ -177,12 +179,12 @@ async function photoResponse(db,photo){
  const bytes=photo.key?await db.get(photo.key,'arrayBuffer'):Uint8Array.from(atob(photo.data),c=>c.charCodeAt(0))
  return new Response(bytes,{status:bytes?200:404,headers:{'Content-Type':photo.type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
 }
-function inspired(x,bg){
+function inspired(x,bg,T){
  const labels=[['Necklace','Колие'],['Bracelet','Гривна'],['Earrings','Обеци'],['Ring','Пръстен'],['Brooch','Брошка'],['Pendant','Висулка'],['Jewellery set','Комплект'],['Other','Друг вид'],['Onyx','Оникс'],['Moonstone','Лунен камък'],['Amethyst','Аметист'],['Rose quartz','Розов кварц'],['Aquamarine','Аквамарин'],['Malachite','Малахит'],['Garnet','Гранат'],['Citrine','Цитрин'],['Labradorite','Лабрадорит'],['Tourmaline','Турмалин'],['Fluorite','Флуорит'],['Ruby','Рубин']]
  const translate=v=>labels.find(pair=>pair.some(t=>t.toLowerCase()===v.trim().toLowerCase()))?.[bg?1:0]||v
  const type=translate(x.type||''),stone=(x.stones||'').split(' · ').filter(Boolean).map(translate).join(' · ')
- const q=new URLSearchParams({inspiration:x.name||type||'GEMIQUE',id:x.id,type,stone,materials:[stone,x.materials].filter(Boolean).join(' · '),technique:x.technique||''})
- return `<div style="text-align:center;margin:32px auto"><a id="inspired-link" style="display:inline-block;padding:16px 22px;color:#eddef8;border:1px solid #967ba9;text-decoration:none" href="${bg?'/bg':''}/atelier?${esc(q.toString())}">${bg?'Поръчайте творение, вдъхновено от това бижу':'Request a creation inspired by this piece'} ↗</a><small style="display:block;margin:14px;color:#c3a9dc">${bg?'Всяко ново творение остава уникално.':'Every new creation remains unique.'}</small></div>`
+ const q=new URLSearchParams({inspiration:x.name||type||'GEMIQUE',id:x.id,type:bg?type:x.originalType||type,stone:bg?stone:x.originalStones||stone,materials:[stone,x.materials].filter(Boolean).join(' · '),technique:x.technique||''})
+ return `<div style="text-align:center;margin:32px auto"><a id="inspired-link" style="display:inline-block;padding:16px 22px;color:#eddef8;border:1px solid #967ba9;text-decoration:none" href="${bg?'/bg':''}/atelier?${esc(q.toString())}">${bg?'Поръчайте творение, вдъхновено от това бижу':T('Request a creation inspired by this piece')} ↗</a><small style="display:block;margin:14px;color:#c3a9dc">${bg?'Всяко ново творение остава уникално.':T('Every new creation remains unique.')}</small></div>`
 }
 // Pre-launch records and their images stay private under the original creation: keys.
 async function boutique(req,env,u){
@@ -192,7 +194,11 @@ async function boutique(req,env,u){
  return photoResponse(db,x?.photos?.[Number(u.searchParams.get('i'))])
  }
  const res=await env.ASSETS.fetch(req)
- if(!db||res.status!==200||req.method!=='GET'||!/^\/(bg\/)?(available|creations)(\.html)?\/?$/.test(path))return res
+ if(res.status!==200||req.method!=='GET'||!/^\/(bg\/)?((index|philosophy|artist|atelier|available|creations)(\.html)?\/?)?$/.test(path))return res
+ const state=await page(await res.text(),env,u)
+ const {lang,t}=state,T=v=>esc(t(v))
+ let machine=!['bg','en'].includes(lang)
+ if(!db||!/^\/(bg\/)?(available|creations)(\.html)?\/?$/.test(path))return finish(state.source,state,u,res,machine)
  const id=u.searchParams.get('piece'),items=[]
  let cursor
  do{
@@ -204,35 +210,38 @@ async function boutique(req,env,u){
  cursor=page.list_complete?undefined:page.cursor
  }while(cursor)
  
+ try{
+  await products(items,lang,env,!!id)
+  if(bg&&items.some(x=>x.machine))machine=true
+ }catch{if(id&&items[0])items[0].untranslated=true}
  const img=(x,i)=>`/jewel-photo?id=${encodeURIComponent(x.id)}&amp;i=${i}&amp;v=${x.updated}`
  function info(x){
- const labels=bg?['Вид','Камъни','Материали','Техника']:['Type','Gemstones','Materials','Technique']
- const status=bg?['','Налично','Резервирано','Продадено'][statuses.indexOf(x.status)]:(x.status==='Portfolio'?'':x.status)
+ const labels=bg?['Вид','Камъни','Материали','Техника']:['Type','Gemstones','Materials','Technique'].map(T)
+ const status=bg?['','Налично','Резервирано','Продадено'][statuses.indexOf(x.status)]:(x.status==='Portfolio'?'':t(x.status))
  return `<div><h2>${esc(x.name||x.type||'GEMIQUE')}</h2><dl>${[x.type,x.stones,x.materials,x.technique].map((v,i)=>v?`<div><dt>${labels[i]}</dt><dd>${esc(v)}</dd></div>`:'').join('')}</dl><p>${esc(status)} ${available&&x.price?'€'+esc(x.price):''}</p></div>`
  }
- let body=(await res.text()).replace(/<footer>[^<]*<\/footer>/,()=>'<footer>GEMIQUE · V0.31 · '+(bg?'Публикувани':'Published')+' '+items.length+'</footer>')
+ let body=state.source.replace(/<footer>[^<]*<\/footer>/,'<footer>GEMIQUE · V0.32</footer>')
  if(id){
  const x=items[0]
  if(!x)return new Response('Not found',{status:404})
- const detail=`<main><section class="piece"><a href="${path}">← ${bg?'Назад':'Back'}</a>
- ${gallery(x,bg,img)}
- ${info(x)}${available?'<button disabled style="padding:14px 40px;background:#d9c6e7;border:0;color:#201427;font-size:17px">'+(bg?'Купи':'Buy')+'</button><p>'+(bg?'Онлайн плащането все още не е активно.':'Online payments are not yet available.')+'</p>':''}<p style="white-space:pre-wrap">${esc(x.description)}</p>${available?"":inspired(x,bg)}</section></main>`
+ if(x.name)body=body.replace(/<title>[^<]*<\/title>/,()=>'<title>'+esc(x.name)+' | GEMIQUE</title>')
+ const detail=`<main><section class="piece"><a href="${path}">← ${bg?'Назад':T('Back')}</a>
+ ${gallery(x,bg,img,T)}
+ ${info(x)}${available?'<button disabled style="padding:14px 40px;background:#d9c6e7;border:0;color:#201427;font-size:17px">'+(bg?'Купи':T('Buy'))+'</button><p>'+(bg?'Онлайн плащането все още не е активно.':T('Online payments are not yet available.'))+'</p>':''}<p lang="${x.untranslated?'en':x.machine?lang+'-x-mtfrom-en':lang}" style="white-space:pre-wrap">${esc(x.description)}</p>${available?"":inspired(x,bg,T)}</section></main>`
  body=body.replace(/<main>[\s\S]*?<\/main>/,()=>detail)
  }else{
- const cards=items.sort((a,b)=>b.updated-a.updated).map((x,index)=>`<a class="collection-entry" data-type="${x.type==='Jewellery set'?'set':esc(x.type.toLowerCase()||'other')}" href="?piece=${x.id}">${(x.count||x.photos?.length)?`<img loading="${index===0?'eager':'lazy'}" src="${img(x,0)}" alt="${esc(x.name)}">`:'<div></div>'}${info(x)}</a>`).join('')
+ const cards=items.sort((a,b)=>b.updated-a.updated).map((x,index)=>`<a class="collection-entry" data-type="${(x.originalType||x.type)==='Jewellery set'?'set':esc((x.originalType||x.type||'').toLowerCase()||'other')}" href="?piece=${x.id}">${(x.count||x.photos?.length)?`<img loading="${index===0?'eager':'lazy'}" src="${img(x,0)}" alt="${esc(x.name)}">`:'<div></div>'}${info(x)}</a>`).join('')
  body=body.replace(/<div class=["']?collection-list["']?>/,m=>m+cards)
  if(items.length)body=body.replace('class="collection-empty"','class="collection-empty" hidden')
  else body=body.replace(/<div class="collection-filters"[^]*?<\/div>/,'')
  }
  body=body.replace('</head>',responsive+'</head>')
- const headers=new Headers(res.headers)
- for(const h of ['content-length','content-encoding','etag','last-modified'])headers.delete(h)
- headers.set('Cache-Control','no-store')
- return new Response(body,{headers})
+ return finish(body,state,u,res,machine)
 }
 async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.searchParams.get('id');if(p==='/admin/add'&&!['portfolio','available'].includes(u.searchParams.get('category')))return html(nav+'<h1>Add new creation</h1><p>Where should it appear?</p><section><a style="display:block" href="/admin/add?category=portfolio"><h2>Some of Our Creations ↗</h2><p>Portfolio · No public price or Buy button</p></a></section><section><a style="display:block" href="/admin/add?category=available"><h2>Available Exclusives ↗</h2><p>For sale · Price in EUR · Buy button (payments coming later)</p></a></section>')
  if(p==='/admin/add')return editor({},!!db,u.searchParams.get('category')==='available'?'Available':'Portfolio');if(!db)return html(nav+'<h1>Creation management</h1>'+warning);if(p==='/admin/edit'){const x=await db.get('catalog:creation:'+id,'json');return x?editor(x,true):html('Not found',404)}if(p==='/admin/photo'){const x=await db.get('catalog:creation:'+id,'json'),photo=x?.photos?.[Number(u.searchParams.get('i'))];return photoResponse(db,photo)}if(p==='/admin/save'&&req.method==='POST'){const f=await req.formData(),oldId=String(f.get('id')||''),old=oldId?await db.get('catalog:creation:'+oldId,'json'):null;if(oldId&&!old)return html('Not found',404);const x={id:old?.id||crypto.randomUUID()};for(const [k] of fields)x[k]=String(f.get(k)||'').trim();for(const k of ['stones','materials','technique'])x[k]=[...f.getAll(k+'_choice'),x[k]].filter(Boolean).join(' · ');x.type=String(f.get('type')||'');x.status=f.get('destination')==='available'?'Available':String(f.get('status')||'Portfolio')
  if((x.type&&!types.includes(x.type))||!statuses.includes(x.status)||(x.price&&(!Number.isFinite(+x.price)||+x.price<0)))return html(nav+'Invalid selection or price',400)
+ try{x.translations=overrides(f,old)}catch{return html(nav+"Invalid or duplicate language code",400)}
  const photos=(old?.photos||[]).map((photo,i)=>({photo,ref:'old'+i})).filter((_,i)=>!f.getAll('remove').includes(String(i)))
  const primary=f.get('mainUpload')
  const incoming=[primary,...f.getAll('extraUploads')].filter(file=>file?.size)
@@ -258,7 +267,7 @@ async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.sea
  const chosen=photos.findIndex(p=>p.ref===(primary?.size?'new0':f.get('cover')))
  if(chosen>0)photos.unshift(...photos.splice(chosen,1))
  x.updated=Date.now()
- const metadata={...x,count:photos.length};delete metadata.description
+ const metadata={...x,count:photos.length};delete metadata.description;delete metadata.translations
  x.photos=photos.map(p=>p.photo)
  await db.put('catalog:creation:'+x.id,JSON.stringify(x),enc.encode(JSON.stringify(metadata)).length<1024?{metadata}:{})
  for(const p of old?.photos||[])if(p.key&&!x.photos.includes(p))await db.delete(p.key)
