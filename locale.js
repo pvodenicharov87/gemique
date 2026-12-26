@@ -108,7 +108,7 @@ export function overrides(f,old){
 
 
 // Translate only the site's own templates, before any catalogue data is injected.
-const labels=['Type','Gemstones','Materials','Technique','Available','Reserved','Sold','Back','Buy','Online payments are not yet available.','Request a creation inspired by this piece','Every new creation remains unique.','Previous','Next','Inspired by:','Search languages','All languages']
+const labels=['Ask about this creation','Enquire about purchasing this piece','Type','Gemstones','Materials','Technique','Available','Reserved','Sold','Back','Buy','Online payments are not yet available.','Request a creation inspired by this piece','Every new creation remains unique.','Previous','Next','Inspired by:','Search languages','All languages']
 function template(source,t){
  const walk=x=>typeof x==='string'?t(x):Array.isArray(x)?x.map(walk):Object.fromEntries(Object.entries(x).map(([k,v])=>[k,walk(v)]))
  return source.replace(/<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<[^>]*>|[^<]+/gi,chunk=>{
