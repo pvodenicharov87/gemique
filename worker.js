@@ -1,22 +1,51 @@
-const enc=new TextEncoder();const html=(body,status=200,headers={})=>new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GEMIQUE · Administration</title><style>body{background:#100d13;color:#e5dce9;font:16px Georgia,serif;margin:0;padding:32px 18px}main{max-width:760px;margin:6vh auto}h1{letter-spacing:.13em;color:#e2dce6}small,p{color:#c3a9dc}form,section{border:1px solid #55435d;padding:24px;margin:20px 0}label{display:block;margin:16px 0}input,select,textarea{display:block;width:100%;box-sizing:border-box;padding:12px;background:#19121f;color:white;border:1px solid #705781;margin-top:8px}textarea{min-height:110px}button:disabled{opacity:.45}button,a{color:#e5dce9}button{background:#392644;border:1px solid #a68bb8;padding:12px 20px;cursor:pointer}article{border-bottom:1px solid #55435d;padding:16px 0}</style><main><small>GEMIQUE · PRIVATE ADMINISTRATION</small>'+body+'</main></html>',{status,headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow',...headers}});async function sign(value,key){const k=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(value))),b=>b.toString(16).padStart(2,'0')).join('')}function eq(a,b){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}const login=(msg='')=>html('<h1>GEMIQUE</h1><p>Administrator access · V0.30</p><form method="post" action="/admin/login"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button><p>'+msg+'</p></form><a href="/">Return to boutique</a>');
+const enc=new TextEncoder();const html=(body,status=200,headers={})=>new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GEMIQUE · Administration</title><style>body{background:#100d13;color:#e5dce9;font:16px Georgia,serif;margin:0;padding:32px 18px}main{max-width:760px;margin:6vh auto}h1{letter-spacing:.13em;color:#e2dce6}small,p{color:#c3a9dc}form,section{border:1px solid #55435d;padding:24px;margin:20px 0}label{display:block;margin:16px 0}input,select,textarea{display:block;width:100%;box-sizing:border-box;padding:12px;background:#19121f;color:white;border:1px solid #705781;margin-top:8px}textarea{min-height:110px}button:disabled{opacity:.45}button,a{color:#e5dce9}button{background:#392644;border:1px solid #a68bb8;padding:12px 20px;cursor:pointer}article{border-bottom:1px solid #55435d;padding:16px 0}</style><main><small>GEMIQUE · PRIVATE ADMINISTRATION</small>'+body+'</main></html>',{status,headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow',...headers}});async function sign(value,key){const k=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(value))),b=>b.toString(16).padStart(2,'0')).join('')}function eq(a,b){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}const login=(msg='')=>html('<h1>GEMIQUE</h1><p>Administrator access · V0.31</p><form method="post" action="/admin/login"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button><p>'+msg+'</p></form><a href="/">Return to boutique</a>');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const types=['Necklace','Bracelet','Earrings','Ring','Brooch','Pendant','Jewellery set','Other'],statuses=['Portfolio','Available','Reserved','Sold'];
 const fields=[['name','Creation name'],['stones','Gemstones'],['materials','Materials'],['technique','Technique'],['price','Price (EUR)'],['description','Description (EN)']];
 const nav='<p><a href="/admin">Dashboard</a> · <a href="/admin/creations">Existing creations</a> · <a href="/admin/add">Add new creation</a></p>';
 const options={stones:['Onyx','Amethyst','Rose quartz','Tourmaline','Fluorite','Agate','Labradorite','Garnet','Moonstone','Turquoise','Aquamarine','Citrine','Pearl','Jade','Swarovski crystal'],materials:['Silver 925','Gold','Gold-plated silver','Miyuki','TOHO','Jewellery cord','Crystal','Stainless steel'],technique:['Handwoven beadwork','Fine beadwork','Complex decorative weave','Stringing','Wire wrapping','Chain','Mixed technique','Handcrafted']};function picker(k,l,value){const selected=String(value||'').split(' · ');return '<fieldset><legend>'+l+'</legend>'+options[k].map(v=>'<label style="display:inline-flex;align-items:center;margin:5px 12px 5px 0;gap:6px"><input style="width:auto;margin:0" type="checkbox" name="'+k+'_choice" value="'+esc(v)+'"'+(selected.includes(v)?' checked':'')+'>'+esc(v)+'</label>').join('')+'<label>Other / custom<input name="'+k+'" value="'+esc(selected.filter(v=>!options[k].includes(v)).join(' · '))+'"></label></fieldset>'}const warning='<p>Storage not connected. You can inspect the form, but saving requires the GEMIQUE_DATA binding.</p>';
+const responsive=`<style id="gemique-mobile">
+.collection-list{max-width:1080px}
+.collection-list .collection-entry{grid-template-columns:minmax(0,55%) minmax(0,1fr);gap:clamp(16px,3vw,40px);padding:26px 0}
+.collection-list .collection-entry>img{display:block;width:100%;height:auto;max-height:70svh;aspect-ratio:auto;object-fit:contain;border:0}
+.collection-entry>div,.piece{overflow-wrap:anywhere;min-width:0}
+.piece{max-width:1040px;margin:32px auto;padding:0 24px}
+.piece dl{max-width:580px;margin:20px auto;text-align:left}
+.piece dl div{display:grid;grid-template-columns:38% 1fr;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff20}
+.piece dd{margin:0}.piece dt{color:#c3a9dc}
+#slides{align-items:flex-start;overflow-y:hidden}
+#slides>img{display:block;height:auto;max-height:76vh;max-height:76svh;object-fit:contain}
+@media(max-width:760px){
+.section.inner.collection{padding:36px 14px}
+.collection-list .collection-entry{grid-template-columns:minmax(0,1fr);gap:14px;padding:20px 0}
+.collection-entry>div:empty{display:none}
+.collection-list .collection-entry dl{font-size:14px}
+.collection-list .collection-entry h2{font-size:24px;margin-top:0}
+.piece{padding:0 14px;margin:22px auto}
+.piece #slides{margin:0 -14px}
+.piece #thumbs img{width:54px!important;height:54px!important}
+.piece .turn{position:static;width:44px;height:44px;margin:10px 6px 0}
+}
+</style>`
 function gallery(x,bg,img){
  if(!x.photos.length)return ''
  const count=x.photos.length
  return `<div style="position:relative;margin:24px 0">
- <div id="slides" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none">${x.photos.map((_,i)=>`<img style="flex:0 0 100%;min-width:0;width:100%;height:min(64vh,640px);object-fit:contain;scroll-snap-align:start" src="${img(x,i)}" alt="${esc(x.name)} ${i+1}">`).join('')}</div>
+ <div id="slides" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none">${x.photos.map((_,i)=>`<img style="flex:0 0 100%;min-width:0;width:100%;object-fit:contain;scroll-snap-align:start" src="${img(x,i)}" alt="${esc(x.name)} ${i+1}">`).join('')}</div>
  ${count>1?`<style>.turn{position:absolute;top:45%;background:#160f1ece;color:white;border:1px solid #80678b;border-radius:50%;width:42px;height:42px;font-size:26px;cursor:pointer}#thumbs{display:flex;gap:9px;overflow:auto;margin-top:12px}#thumbs button{padding:2px;background:none;border:1px solid transparent;cursor:pointer}#thumbs button[aria-current=true]{border-color:#c591ee}</style>
  <button class="turn" style="left:4px" aria-label="${bg?'Предишна':'Previous'}" onclick="showPic(-1)">‹</button><button class="turn" style="right:4px" aria-label="${bg?'Следваща':'Next'}" onclick="showPic(1)">›</button>
- <div id="thumbs">${x.photos.map((_,i)=>`<button aria-current="${i===0}" onclick="showPic(0,${i})"><img style="width:68px;height:68px;object-fit:cover" src="${img(x,i)}" alt="${i+1}"></button>`).join('')}</div>
+ <div id="thumbs">${x.photos.map((_,i)=>`<button aria-current="${i===0}" onclick="showPic(0,${i})"><img style="width:68px;height:68px;object-fit:contain" src="${img(x,i)}" alt="${i+1}"></button>`).join('')}</div>
  <script>
  const track=document.getElementById('slides'),tiles=document.getElementById('thumbs').children;
  function currentPic(){return Math.round(track.scrollLeft/track.clientWidth)}
  function showPic(d,i=(currentPic()+d+tiles.length)%tiles.length){track.scrollTo({left:i*track.clientWidth,behavior:'smooth'})}
- track.onscroll=()=>Array.from(tiles).forEach((t,i)=>t.setAttribute('aria-current',String(i===currentPic())))
+ function adapt(){
+ const index=currentPic(),photo=track.children[index]
+ if(!photo||!photo.naturalWidth)return
+ track.style.height=photo.getBoundingClientRect().height+'px'
+ Array.from(tiles).forEach((t,i)=>t.setAttribute('aria-current',String(i===index)))
+ }
+ track.onscroll=adapt;track.addEventListener('load',adapt,true);window.addEventListener('resize',adapt);adapt()
  </script>`:''}</div>`
 }
 function inventory(items,saved){
@@ -135,8 +164,9 @@ function editor(x={},ready=false,category='Portfolio'){
  ${select('type','Jewellery', ['',...types],x.type)}
  ${fields.slice(1,4).map(([k,l])=>picker(k,l,x[k])).join('')}
  <label>Description (EN)<textarea name="description">${esc(x.description)}</textarea></label>
- <fieldset><legend>1 · Main photo</legend>
-<style>#primary img,#extras img{display:block;width:100%;height:145px;object-fit:contain;margin:8px 0}#primary img{height:240px}#extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}#extras button,#primary button{padding:9px;margin:3px}input:disabled{opacity:.55}summary{font-size:18px}</style>
+ <p>Upload once for mobile and desktop. The full photo stays visible. Portrait (4:5) works especially well on phones.</p><fieldset><legend>1 · Main photo</legend>
+<style>#primary img,#extras img{display:block;width:100%;height:145px;object-fit:contain;margin:8px 0}#primary img{height:auto;max-height:70svh}
+@media(max-width:760px){body{padding:14px 10px}main{margin:18px auto}form,section{padding:12px}fieldset{padding:10px}input,textarea,select,button{font-size:16px;min-height:44px}input[type=checkbox],input[type=radio]{min-height:0}#publish{display:block;width:100%;padding:16px;font-weight:bold}#extras{grid-template-columns:repeat(2,minmax(0,1fr))}}#extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}#extras button,#primary button{padding:9px;margin:3px}input:disabled{opacity:.55}summary{font-size:18px}</style>
 <div id="stored" hidden>${(x.photos||[]).map((_,i)=>`<img src="/admin/photo?id=${x.id}&i=${i}&v=${x.updated}">`).join("")}</div>
 <div id="primary"></div><label><span id="mainLabel">Add main photo</span><input id="mainPhoto" name="mainUpload" type="file" accept="image/jpeg,image/png,image/webp"></label></fieldset>
 <fieldset><legend>2 · Additional photos</legend><div id="extras"></div><label>Add more photos<input id="extraPhotos" name="extraUploads" type="file" multiple accept="image/jpeg,image/png,image/webp"></label></fieldset>
@@ -180,20 +210,21 @@ async function boutique(req,env,u){
  const status=bg?['','Налично','Резервирано','Продадено'][statuses.indexOf(x.status)]:(x.status==='Portfolio'?'':x.status)
  return `<div><h2>${esc(x.name||x.type||'GEMIQUE')}</h2><dl>${[x.type,x.stones,x.materials,x.technique].map((v,i)=>v?`<div><dt>${labels[i]}</dt><dd>${esc(v)}</dd></div>`:'').join('')}</dl><p>${esc(status)} ${available&&x.price?'€'+esc(x.price):''}</p></div>`
  }
- let body=(await res.text()).replace(/<footer>[^<]*<\/footer>/,()=>'<footer>GEMIQUE · V0.30 · '+(bg?'Публикувани':'Published')+' '+items.length+'</footer>')
+ let body=(await res.text()).replace(/<footer>[^<]*<\/footer>/,()=>'<footer>GEMIQUE · V0.31 · '+(bg?'Публикувани':'Published')+' '+items.length+'</footer>')
  if(id){
  const x=items[0]
  if(!x)return new Response('Not found',{status:404})
- const detail=`<main><section style="max-width:780px;margin:50px auto;padding:24px"><a href="${path}">← ${bg?'Назад':'Back'}</a>
+ const detail=`<main><section class="piece"><a href="${path}">← ${bg?'Назад':'Back'}</a>
  ${gallery(x,bg,img)}
  ${info(x)}${available?'<button disabled style="padding:14px 40px;background:#d9c6e7;border:0;color:#201427;font-size:17px">'+(bg?'Купи':'Buy')+'</button><p>'+(bg?'Онлайн плащането все още не е активно.':'Online payments are not yet available.')+'</p>':''}<p style="white-space:pre-wrap">${esc(x.description)}</p>${available?"":inspired(x,bg)}</section></main>`
  body=body.replace(/<main>[\s\S]*?<\/main>/,()=>detail)
  }else{
- const cards=items.sort((a,b)=>b.updated-a.updated).map(x=>`<a class="collection-entry" data-type="${x.type==='Jewellery set'?'set':esc(x.type.toLowerCase()||'other')}" href="?piece=${x.id}">${(x.count||x.photos?.length)?`<img src="${img(x,0)}" alt="${esc(x.name)}">`:'<div></div>'}${info(x)}</a>`).join('')
+ const cards=items.sort((a,b)=>b.updated-a.updated).map((x,index)=>`<a class="collection-entry" data-type="${x.type==='Jewellery set'?'set':esc(x.type.toLowerCase()||'other')}" href="?piece=${x.id}">${(x.count||x.photos?.length)?`<img loading="${index===0?'eager':'lazy'}" src="${img(x,0)}" alt="${esc(x.name)}">`:'<div></div>'}${info(x)}</a>`).join('')
  body=body.replace(/<div class=["']?collection-list["']?>/,m=>m+cards)
  if(items.length)body=body.replace('class="collection-empty"','class="collection-empty" hidden')
  else body=body.replace(/<div class="collection-filters"[^]*?<\/div>/,'')
  }
+ body=body.replace('</head>',responsive+'</head>')
  const headers=new Headers(res.headers)
  for(const h of ['content-length','content-encoding','etag','last-modified'])headers.delete(h)
  headers.set('Cache-Control','no-store')
@@ -242,5 +273,5 @@ async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.sea
  items.sort((a,b)=>b.updated-a.updated)
  if(saved&&items.some(x=>x.id===saved)){const fresh=await db.get('catalog:creation:'+saved,'json');if(fresh)items=items.map(x=>x.id===saved?fresh:x)}
  return inventory(items,saved)}
- return html('<h1>GEMIQUE</h1><p>Administration · V0.30</p><section><a style="display:block;text-decoration:none" href="/admin/creations"><h2>Existing creations ↗</h2><p>Browse categories · Edit · Delete</p></a></section><section><a style="display:block;text-decoration:none" href="/admin/add"><h2>Add new creation ↗</h2><p>Our Creations · Available Exclusives</p></a></section><a href="/">Return to boutique</a><form method="post" action="/admin/logout"><button>Sign out</button></form>')}
+ return html('<h1>GEMIQUE</h1><p>Administration · V0.31</p><section><a style="display:block;text-decoration:none" href="/admin/creations"><h2>Existing creations ↗</h2><p>Browse categories · Edit · Delete</p></a></section><section><a style="display:block;text-decoration:none" href="/admin/add"><h2>Add new creation ↗</h2><p>Our Creations · Available Exclusives</p></a></section><a href="/">Return to boutique</a><form method="post" action="/admin/logout"><button>Sign out</button></form>')}
 export default{async fetch(req,env){const u=new URL(req.url);if(!(u.pathname==='/admin'||u.pathname.startsWith('/admin/')))return boutique(req,env,u);if(!env.ADMIN_PASSWORD||!env.ADMIN_SESSION_SECRET)return login('Administrator access is awaiting server configuration.');if(u.pathname==='/admin/login'&&req.method==='POST'){const f=await req.formData();if(f.get('username')!=='gemique'||!eq(String(f.get('password')||''),env.ADMIN_PASSWORD))return login('Incorrect username or password.');const token=String(Date.now()+28800000)+'.'+crypto.randomUUID();return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin='+token+'.'+await sign(token,env.ADMIN_SESSION_SECRET)+'; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=28800','Cache-Control':'no-store'}})}if(u.pathname==='/admin/logout'&&req.method==='POST')return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin=; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0'}});const cookie=(req.headers.get('Cookie')||'').match(/(?:^|; )gemique_admin=([^;]+)/)?.[1]||'';const parts=cookie.split('.');if(parts.length!==3||Number(parts[0])<Date.now()||!eq(parts[2],await sign(parts.slice(0,2).join('.'),env.ADMIN_SESSION_SECRET)))return login();try{return await manage(req,env,u)}catch{return html(nav+'<p>Storage error. Check saved creations before retrying.</p>',503)}}};
