@@ -26,9 +26,11 @@ const form=(bg,atelier)=> {
  return `<form class="gm-form" action="/contact" method="post" enctype="multipart/form-data">
  <label>${l('Your name','Име')}<input name="name" autocomplete="name" required maxlength="100"></label>
  <label>${l('Email address','Имейл')}<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+ <label>${l('Postal address (optional)','Адрес (по желание)')}<input name="address" autocomplete="street-address" maxlength="300"></label>
  <label>${l('Phone (optional)','Телефон (по желание)')}<input type="tel" name="phone" autocomplete="tel" maxlength="40"></label>
  ${atelier?'<input type="hidden" name="subject" value="atelier">':`<label>${l('Subject','Тема')}<select name="subject"><option value="general">${l('General enquiry','Общо запитване')}</option><option value="piece">${l('A specific creation','Конкретно бижу')}</option><option value="purchase">${l('Availability and purchase','Наличност и покупка')}</option><option value="bespoke">${l('A bespoke creation','Бижу по поръчка')}</option><option value="delivery">${l('Jewellery shipping and maintenance','Доставка и грижа за бижуто')}</option></select></label>
- <label>${l('Message','Съобщение')}<textarea name="message" rows="5" required maxlength="4000"></textarea></label>`}
+ <label>${l('Message','Съобщение')}<textarea name="message" rows="5" required maxlength="4000"></textarea></label>
+ <label>${l('Photos (optional)','Снимки (по желание)')}<input type="file" name="photo" multiple accept="image/jpeg,image/png,image/webp"><small>${l('Up to 4 photos, 12 MB total.','До 4 снимки, общо до 12 MB.')} JPEG · PNG · WebP</small></label>`}
  <input type="hidden" name="piece"><input type="hidden" name="language">
  <input hidden name="company_url" autocomplete="off" tabindex="-1">
  <small>${l('We keep your details for 90 days to respond to your enquiry. Sending a request does not place an order.','Пазим данните ви 90 дни, за да отговорим на запитването. Изпращането му не създава поръчка.')}</small>
@@ -51,6 +53,9 @@ document.addEventListener('submit',async e=>{
  const data=new FormData(f)
  data.set('language',document.documentElement.lang.split('-x-')[0])
  data.set('piece',document.querySelector('#gm-context')?.dataset.id||new URLSearchParams(location.search).get('id')||'')
+ const selected=data.getAll('photo').filter(file=>file.size)
+ if(!selected.length)data.delete('photo')
+ if(selected.length>4||selected.reduce((sum,file)=>sum+file.size,0)>12582912){err.textContent=msg('size');return}
  if(f.atelierData){
   const payload=f.atelierData()
   data.set('message',payload.text)
@@ -83,10 +88,10 @@ export function prepare(source,path,bg,contact){
    source=source.replace(' (local preview)','').replace(' (локален преглед)','').replace(/<p class="atelier-note">.*?<\/p>/,'<p class="atelier-note">'+l('Each creation is unique. Up to 4 photos (JPEG, PNG or WebP), 12 MB total.','Всяко творение е уникално. До 4 снимки (JPEG, PNG или WebP), общо до 12 MB.')+'</p>')
    .replace('</main>',()=>'</main><template id="gm-atelier">'+form(bg,true)+'</template>'+client)
    .replace('function render(){','function render(){next.hidden=step===5;next.style.display=step===5?"none":"";')
-   .replace("field(L.name,'name');field(L.email,'email');field(L.phone,'phone')",`const form=q('#gm-atelier').content.firstElementChild.cloneNode(true);c.append(form);for(const k of ['name','email','phone']){form.elements[k].value=A[k];form.elements[k].oninput=e=>A[k]=e.target.value}form.atelierData=()=>({files,text:Array.from(dl.children,d=>d.firstChild.textContent+': '+d.lastChild.textContent).join('\\n')})`)
+   .replace("field(L.name,'name');field(L.email,'email');field(L.phone,'phone')",`const form=q('#gm-atelier').content.firstElementChild.cloneNode(true);c.append(form);for(const k of ['name','email','phone','address']){form.elements[k].value=A[k]||'';form.elements[k].oninput=e=>A[k]=e.target.value}form.atelierData=()=>({files,text:Array.from(dl.children).slice(0,-1).map(d=>d.firstChild.textContent+': '+d.lastChild.textContent).join('\\n\\n')})`)
    .replace(/if\(step===5\)\{if\(!A.name[\s\S]*?return\}step\+\+;/,'if(step===5)return;step++;')
   }
  }
- return source.replace(/<footer>[^<]*<\/footer>/,'<footer>GEMIQUE · V0.37</footer>')
+ return source.replace(/<footer>[^<]*<\/footer>/,'<footer>GEMIQUE · V0.38</footer>')
 }
 

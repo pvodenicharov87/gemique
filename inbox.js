@@ -15,8 +15,8 @@ export async function receive(req,env,sign){
  if(count>=6)return reply(429)
  const data=await req.formData()
  const get=k=>String(data.get(k)||'').trim()
- const name=get('name'),email=get('email'),phone=get('phone'),subject=get('subject'),message=get('message'),language=get('language'),piece=get('piece')
- if(get('company_url')||!name||name.length>100||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||phone.length>40||!Object.hasOwn(subjects,subject)||!message||message.length>(subject==='atelier'?10000:4000)||language.length>24)return reply(400)
+ const address=get('address'),name=get('name'),email=get('email'),phone=get('phone'),subject=get('subject'),message=get('message'),language=get('language'),piece=get('piece')
+ if(get('company_url')||address.length>300||!name||name.length>100||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||phone.length>40||!Object.hasOwn(subjects,subject)||!message||message.length>(subject==='atelier'?10000:4000)||language.length>24)return reply(400)
  const product=uuid.test(piece)?await db.get('catalog:creation:'+piece,'json'):null
  const files=data.getAll('photo')
  if(files.length>4||files.reduce((n,f)=>n+f.size,0)>12582912)return reply(413)
@@ -31,16 +31,25 @@ export async function receive(req,env,sign){
  await db.put(rate,String(count+1),{expirationTtl:600})
  const now=Date.now(),id=String(9999999999999-now)+'-'+crypto.randomUUID()
  for(const [i,p] of photos.entries())await db.put('inquiry-file:'+id+':'+i,p.b,{expirationTtl:ttl})
- const record={name,email,phone,subject,message,language,created:now,product:product?{id:piece,name:product.name||product.type}:null,photos:photos.map(p=>p.type)}
+ const record={name,email,address,phone,subject,message,language,created:now,product:product?{id:piece,name:product.name||product.type}:null,photos:photos.map(p=>p.type)}
  await db.put('inquiry:'+id,JSON.stringify(record),{expirationTtl:ttl})
  // Store first. Notification failure must never lose a customer enquiry.
  let state='Not sent'
  try{
   if(env.CONTACT_RECIPIENT&&env.CONTACT_MAIL){
+   const fields=[['Име',name],['Имейл',email],['Адрес',address],['Телефон',phone],['Бижу',record.product?.name],[subject==='atelier'?'Предпочитания':'Съобщение',message]].filter(([,v])=>v)
+   const clean=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+   const topic={general:'Общо запитване',piece:'Запитване за бижу',purchase:'Наличност и покупка',bespoke:'Бижу по поръчка',delivery:'Доставка и грижа за бижуто',atelier:'Частно ателие'}[subject]
+   const attachments=photos.map(({type,b},i)=>({
+    content:b,type,disposition:'attachment',filename:'GEMIQUE-'+(i+1)+'.'+(type==='image/jpeg'?'jpg':type.split('/')[1])
+   }))
    await env.CONTACT_MAIL.send({
-    from:'notifications@gemique.be', to:env.CONTACT_RECIPIENT, replyTo:email,
-    subject:'GEMIQUE · '+subjects[subject],
-    text:['New enquiry · GEMIQUE',subjects[subject],product?.name||'',name,email,phone,language,'',message,'','Reference photos: '+photos.length,'https://gemique.be/admin/enquiries?id='+id].join('\n')
+    from:{name:'GEMIQUE',email:'notifications@gemique.be'},to:env.CONTACT_RECIPIENT,
+    ...(email.toLowerCase()===env.CONTACT_RECIPIENT.toLowerCase()?{}:{replyTo:email}),
+    subject:'GEMIQUE · '+topic,
+    text:fields.map(([label,value])=>label+':\n'+value).join('\n\n'),
+    html:'<div lang="bg" style="max-width:560px;font:16px/24px Arial,sans-serif;overflow-wrap:anywhere">'+fields.map(([label,value])=>'<div style="padding-bottom:24px"><strong>'+label+'</strong><br>'+clean(value).replace(/\r?\n/g,'<br>')+'</div>').join('')+'</div>',
+    ...(attachments.length?{attachments}:{})
    })
    state='Accepted by email service'
   }
@@ -62,7 +71,7 @@ export async function inbox(db,u,html,esc,nav){
    const file=await db.get('inquiry-file:'+id+':'+i,'arrayBuffer')
    return file?new Response(file,{headers:{'Content-Type':r.photos[i],'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox"}}):html('Not found',404)
   }
-  return html(nav+`<section style="overflow-wrap:anywhere"><h2>${subjects[r.subject]}</h2><p>${new Date(r.created).toLocaleString('en-GB',{timeZone:'Europe/Brussels'})} · ${esc(r.language)}</p><p>Email: ${esc(await db.get("notice:"+id)||"No status")}</p><h3>${esc(r.name)}</h3><a href="mailto:${encodeURIComponent(r.email).replace('%40','@')}">${esc(r.email)}</a><p>${esc(r.phone)}</p>${r.product?'<strong>'+esc(r.product.name)+' · '+esc(r.product.id)+'</strong>':''}<p style="white-space:pre-wrap">${esc(r.message)}</p>${r.photos.map((_,i)=>'<a href="?id='+id+'&amp;photo='+i+'"><img style="max-width:100%" src="?id='+id+'&amp;photo='+i+'" alt="Reference '+(i+1)+'"></a>').join('')}</section>`)
+  return html(nav+`<section style="overflow-wrap:anywhere"><h2>${subjects[r.subject]}</h2><p>${new Date(r.created).toLocaleString('en-GB',{timeZone:'Europe/Brussels'})} · ${esc(r.language)}</p><p>Email: ${esc(await db.get("notice:"+id)||"No status")}</p><h3>${esc(r.name)}</h3><a href="mailto:${encodeURIComponent(r.email).replace('%40','@')}">${esc(r.email)}</a><p>${esc(r.address)}</p><p>${esc(r.phone)}</p>${r.product?'<strong>'+esc(r.product.name)+' · '+esc(r.product.id)+'</strong>':''}<p style="white-space:pre-wrap">${esc(r.message)}</p>${r.photos.map((_,i)=>'<a href="?id='+id+'&amp;photo='+i+'"><img style="max-width:100%" src="?id='+id+'&amp;photo='+i+'" alt="Reference '+(i+1)+'"></a>').join('')}</section>`)
  }
  const page=await db.list({prefix:root,limit:20,cursor:u.searchParams.get('cursor')||undefined})
  const rows=await Promise.all(page.keys.map(async k=>{
