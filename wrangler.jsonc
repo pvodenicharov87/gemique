@@ -2,6 +2,12 @@
   "name": "gemique",
   "compatibility_date": "2026-12-26",
   "assets": {
-    "directory": "./public"
-  }
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/admin",
+      "/admin/*"
+    ]
+  },
+  "main": "worker.js"
 }
