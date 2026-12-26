@@ -1,3 +1,4 @@
+import {badge} from './badge.js'
 import {reviewed} from './reviewed.js'
 // Public pages only. Never accept arbitrary source text or target codes from a request.
 const priority=['en','nl','fr','de','bg','it','es']
@@ -37,24 +38,27 @@ async function languages(env){
  return [['en','English'],['bg','Bulgarian']]
 }
 const brands=/(\b(?:GEMIQUE|Galline|Swarovski|TOHO|Miyuki)\b)/ig
-const parts=s=>s.split(brands)
-async function translate(env,lang,strings){
- const unique=new Set()
- for(const s of strings)parts(s).forEach((t,i)=>{if(!(i%2)&&/[a-z]/i.test(t))unique.add(t.trim())})
+function protectedText(s,name){
+ const keep=v=>'<span class="notranslate" translate="no">'+escape(v)+'</span>'
+ const render=v=>v.split(brands).map((w,i)=>i%2?keep(w):escape(w)).join('')
+ return name?s.split(name).map(render).join(keep(name)):render(s)
+}
+async function translate(env,lang,strings,name=''){
+ const unique=new Set(strings.map(s=>s.trim()).filter(v=>/[a-z]/i.test(v)&&!v.match(/^(GEMIQUE|Galline|TOHO|Miyuki|Swarovski)$/i)))
  const map=new Map()
  let batch=[],size=0
  async function flush(){
   if(!batch.length)return
-  const q=batch
+  const q=batch.map(s=>protectedText(s,name))
   const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(q)))
-  const key='i18n:v3:'+lang+':'+Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
+  const key='i18n:v4:'+lang+':'+Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
   const result=await cached(env,key,async()=>{
-   const data=await google(env,'',{q,source:'en',target:lang,format:'text'})
-   const list=data.translations.map(t=>t.translatedText)
+   const data=await google(env,'',{q,source:'en',target:lang,format:'html'})
+   const list=data.translations.map(t=>decode(t.translatedText.replace(/<[^>]*>/g,'')))
    if(list.length!==q.length||list.some(t=>!t||typeof t!=='string'))throw Error()
    return list
   })
-  q.forEach((v,i)=>map.set(v,result[i]))
+  batch.forEach((v,i)=>map.set(v,result[i]))
   batch=[];size=0
  }
  for(const s of unique){
@@ -62,7 +66,7 @@ async function translate(env,lang,strings){
   batch.push(s);size+=s.length
  }
  await flush()
- return s=>parts(s).map((t,i)=>i%2||!map.has(t.trim())?t:t.replace(t.trim(),()=>map.get(t.trim()))).join('')
+ return s=>map.has(s.trim())?s.replace(s.trim(),()=>map.get(s.trim())):s
 }
 const bgWords=new Map('Necklace|Колие;Bracelet|Гривна;Ring|Пръстен;Earrings|Обеци;Brooch|Брошка;Pendant|Висулка;Jewellery set|Комплект;Other|Друго;Onyx|Оникс;Amethyst|Аметист;Rose quartz|Розов кварц;Tourmaline|Турмалин;Fluorite|Флуорит;Agate|Ахат;Labradorite|Лабрадорит;Garnet|Гранат;Moonstone|Лунен камък;Turquoise|Тюркоаз;Aquamarine|Аквамарин;Citrine|Цитрин;Pearl|Перла;Jade|Нефрит;Swarovski crystal|Кристал Swarovski;Silver 925|Сребро 925;Gold|Злато;Gold-plated silver|Позлатено сребро;Jewellery cord|Бижутерска корда;Crystal|Кристал;Stainless steel|Неръждаема стомана;Handwoven beadwork|Ръчно плетене с мъниста;Fine beadwork|Фина плетка с мъниста;Complex decorative weave|Сложна декоративна плетка;Stringing|Нанизване;Wire wrapping|Увиване с тел;Chain|Верижка;Mixed technique|Смесена техника;Handcrafted|Ръчна изработка'.split(';').map(x=>x.split('|')))
 export async function products(items,lang,env,detail){
@@ -80,7 +84,7 @@ export async function products(items,lang,env,detail){
   if(detail&&x.description){
    const manual=x.translations?.[lang]||(lang==='bg'&&reviewed.get(x.description.trim().replace(/\s+/g,' ')))
    if(manual)x.description=manual
-   else if(env.GOOGLE_TRANSLATE_KEY){x.description=(await convert([x.description]))(x.description);x.machine=true}
+   else if(env.GOOGLE_TRANSLATE_KEY){x.description=(await translate(env,lang,[x.description],x.name))(x.description);x.machine=true}
    else x.untranslated=true
   }
  }
@@ -143,7 +147,7 @@ function selectLanguage(list,lang){
   const link=document.createElement('a')
   let native=name
   try{native=new Intl.DisplayNames([code],{type:'language'}).of(code)||name}catch{}
-  link.textContent=native
+  link.textContent=native===code?name:native
   link.hreflang=code
   link.lang=code
   const next=new URL(url)
@@ -194,7 +198,7 @@ export function finish(body,state,u,res,machine){
  })
  const unavailable=(!bg&&u.searchParams.get('lang')&&lang==='en'&&u.searchParams.get('lang')!=='en')
  if(unavailable)body=body.replace('</header>','</header><p role="status" style="text-align:center;padding:12px">Translation unavailable. Showing English.</p>')
- const credit=machine?'<div style="text-align:center;padding:16px"><img alt="Powered by Google Translate" style="max-width:170px" src="https://docs.cloud.google.com/static/translate/images/text-attribution.png"></div>':''
+ const credit=machine?'<div style="text-align:center;padding:16px">'+badge+'</div>':''
  body=body.replace('</body>',()=>credit+dialog+'</body>')
  const headers=new Headers(res.headers)
  for(const h of ['content-length','content-encoding','etag','last-modified'])headers.delete(h)

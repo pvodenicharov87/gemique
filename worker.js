@@ -220,7 +220,7 @@ async function boutique(req,env,u){
  const status=bg?['','Налично','Резервирано','Продадено'][statuses.indexOf(x.status)]:(x.status==='Portfolio'?'':t(x.status))
  return `<div><h2>${esc(x.name||x.type||'GEMIQUE')}</h2><dl>${[x.type,x.stones,x.materials,x.technique].map((v,i)=>v?`<div><dt>${labels[i]}</dt><dd>${esc(v)}</dd></div>`:'').join('')}</dl><p>${esc(status)} ${available&&x.price?'€'+esc(x.price):''}</p></div>`
  }
- let body=state.source.replace(/<footer>[^<]*<\/footer>/,'<footer>GEMIQUE · V0.33</footer>')
+ let body=state.source.replace(/<footer>[^<]*<\/footer>/,'<footer>GEMIQUE · V0.34</footer>')
  if(id){
  const x=items[0]
  if(!x)return new Response('Not found',{status:404})
