@@ -27,7 +27,7 @@ const form=(bg,atelier)=> {
  <label>${l('Your name','Име')}<input name="name" autocomplete="name" required maxlength="100"></label>
  <label>${l('Email address','Имейл')}<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
  <label>${l('Phone (optional)','Телефон (по желание)')}<input type="tel" name="phone" autocomplete="tel" maxlength="40"></label>
- ${atelier?'<input type="hidden" name="subject" value="atelier">':`<label>${l('Subject','Тема')}<select name="subject"><option value="general">${l('General enquiry','Общо запитване')}</option><option value="piece">${l('A specific creation','Конкретно бижу')}</option><option value="purchase">${l('Availability and purchase','Наличност и покупка')}</option><option value="bespoke">${l('A bespoke creation','Бижу по поръчка')}</option><option value="delivery">${l('Delivery and care','Доставка и грижа за бижуто')}</option></select></label>
+ ${atelier?'<input type="hidden" name="subject" value="atelier">':`<label>${l('Subject','Тема')}<select name="subject"><option value="general">${l('General enquiry','Общо запитване')}</option><option value="piece">${l('A specific creation','Конкретно бижу')}</option><option value="purchase">${l('Availability and purchase','Наличност и покупка')}</option><option value="bespoke">${l('A bespoke creation','Бижу по поръчка')}</option><option value="delivery">${l('Jewellery shipping and maintenance','Доставка и грижа за бижуто')}</option></select></label>
  <label>${l('Message','Съобщение')}<textarea name="message" rows="5" required maxlength="4000"></textarea></label>`}
  <input type="hidden" name="piece"><input type="hidden" name="language">
  <input hidden name="company_url" autocomplete="off" tabindex="-1">
@@ -80,13 +80,13 @@ export function prepare(source,path,bg,contact){
  }else{
   source=source.replace('<footer>', '<div style="text-align:center">'+link(l('Contact us','Свържете се с нас'))+'</div><footer>')
   if(path.includes('/atelier')){
-   source=source.replace(/<p class="atelier-note">.*?<\/p>/,'<p class="atelier-note">'+l('Each creation is unique. Up to 4 photos (JPEG, PNG or WebP), 12 MB total.','Всяко творение е уникално. До 4 снимки (JPEG, PNG или WebP), общо до 12 MB.')+'</p>')
+   source=source.replace(' (local preview)','').replace(' (локален преглед)','').replace(/<p class="atelier-note">.*?<\/p>/,'<p class="atelier-note">'+l('Each creation is unique. Up to 4 photos (JPEG, PNG or WebP), 12 MB total.','Всяко творение е уникално. До 4 снимки (JPEG, PNG или WebP), общо до 12 MB.')+'</p>')
    .replace('</main>',()=>'</main><template id="gm-atelier">'+form(bg,true)+'</template>'+client)
    .replace('function render(){','function render(){next.hidden=step===5;next.style.display=step===5?"none":"";')
    .replace("field(L.name,'name');field(L.email,'email');field(L.phone,'phone')",`const form=q('#gm-atelier').content.firstElementChild.cloneNode(true);c.append(form);for(const k of ['name','email','phone']){form.elements[k].value=A[k];form.elements[k].oninput=e=>A[k]=e.target.value}form.atelierData=()=>({files,text:Array.from(dl.children,d=>d.firstChild.textContent+': '+d.lastChild.textContent).join('\\n')})`)
    .replace(/if\(step===5\)\{if\(!A.name[\s\S]*?return\}step\+\+;/,'if(step===5)return;step++;')
   }
  }
- return source.replace(/<footer>[^<]*<\/footer>/,'<footer>GEMIQUE · V0.35</footer>')
+ return source.replace(/<footer>[^<]*<\/footer>/,'<footer>GEMIQUE · V0.36</footer>')
 }
 
