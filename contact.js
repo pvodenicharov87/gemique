@@ -1,3 +1,4 @@
+import {journey} from './journey.js'
 const css=`<style>
 .gm-contact{max-width:680px;margin:auto;padding:clamp(38px,7vw,98px) 20px;text-align:center;background:radial-gradient(ellipse at top,#30183766,transparent 58%)}
 .gm-contact h1{font:400 clamp(38px,5vw,62px) Georgia,serif;margin:14px auto;color:#faf3ff;letter-spacing:.03em}
@@ -90,8 +91,9 @@ export function prepare(source,path,bg,contact){
    .replace('function render(){','function render(){next.hidden=step===5;next.style.display=step===5?"none":"";')
    .replace("field(L.name,'name');field(L.email,'email');field(L.phone,'phone')",`const form=q('#gm-atelier').content.firstElementChild.cloneNode(true);c.append(form);for(const k of ['name','email','phone','address']){form.elements[k].value=A[k]||'';form.elements[k].oninput=e=>A[k]=e.target.value}form.atelierData=()=>({files,text:Array.from(dl.children).slice(0,-1).map(d=>d.firstChild.textContent+': '+d.lastChild.textContent).join('\\n\\n')})`)
    .replace(/if\(step===5\)\{if\(!A.name[\s\S]*?return\}step\+\+;/,'if(step===5)return;step++;')
+   source=journey(source)
   }
  }
- return source.replace(/<footer>[^<]*<\/footer>/,'<footer>GEMIQUE · V0.38</footer>')
+ return source.replace(/<footer>[^<]*<\/footer>/,'<footer>GEMIQUE · V0.39</footer>')
 }
 
