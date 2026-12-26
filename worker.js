@@ -1,3 +1,4 @@
+import {preserve,companions} from './atelier-copy.js'
 import {photoLabel,imageURL} from './discovery.js'
 import {core,prefix} from './seo.js'
 import {salon,validCategory,kind} from './salon.js'
@@ -40,7 +41,7 @@ function gallery(x,bg,img,T,lang){
  <div id="slides" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none">${x.photos.map((_,i)=>`<img style="flex:0 0 100%;min-width:0;width:100%;object-fit:contain;scroll-snap-align:start" src="${img(x,i)}" alt="${esc(photoLabel(x,lang,i))}" ${i?'loading="lazy"':'fetchpriority="high"'}>`).join('')}</div>
  ${count>1?`<style>.turn{position:absolute;top:45%;background:#160f1ece;color:white;border:1px solid #80678b;border-radius:50%;width:42px;height:42px;font-size:26px;cursor:pointer}#thumbs{display:flex;gap:9px;overflow:auto;margin-top:12px}#thumbs button{padding:2px;background:none;border:1px solid transparent;cursor:pointer}#thumbs button[aria-current=true]{border-color:#c591ee}</style>
  <button class="turn" style="left:4px" aria-label="${bg?'Предишна':T('Previous')}" onclick="showPic(-1)">‹</button><button class="turn" style="right:4px" aria-label="${bg?'Следваща':T('Next')}" onclick="showPic(1)">›</button>
- <div id="thumbs">${x.photos.map((_,i)=>`<button aria-current="${i===0}" onclick="showPic(0,${i})"><img style="width:68px;height:68px;object-fit:contain" src="${img(x,i)}" alt="${i+1}"></button>`).join('')}</div>
+ <div id="thumbs">${x.photos.map((_,i)=>`<button aria-current="${i===0}" onclick="showPic(0,${i})"><img style="width:68px;height:68px;object-fit:contain" src="${img(x,i)}" alt="${esc(photoLabel(x,lang,i))}"></button>`).join('')}</div>
  <script>
  const track=document.getElementById('slides'),tiles=document.getElementById('thumbs').children;
  function currentPic(){return Math.round(track.scrollLeft/track.clientWidth)}
@@ -284,12 +285,15 @@ async function boutique(req,env,u){
  const status=bg?['','Налично','Резервирано','Продадено'][statuses.indexOf(x.status)]:(x.status==='Portfolio'?'':t(x.status))
  return `<div><h2>${esc(x.name||x.type||'GEMIQUE')}</h2><dl>${[x.type,x.stones,x.materials,x.technique].map((v,i)=>v?`<div><dt>${labels[i]}</dt><dd>${esc(v)}</dd></div>`:'').join('')}</dl><p>${esc(status)} ${available&&x.price?'€'+esc(x.price):''}</p></div>`
  }
- let body=state.source.replace(/<footer>[^<]*<\/footer>/,'<footer>GEMIQUE · V0.42</footer>')
+ let body=state.source.replace(/<footer>[^<]*<\/footer>/,'<footer>GEMIQUE · V0.43</footer>')
  if(id){
  body=body.replace(/<div style="text-align:center"><a class="gm-link"[^<]*<\/a><\/div><footer>/,'<footer>')
  const x=items[0]
  if(!x)return new Response('Not found',{status:404})
  state.piece=x
+ if(!available&&companions[x.id]){
+  state.related=(await Promise.all(companions[x.id].map(key=>db.get('catalog:creation:'+key,'json').catch(()=>null)))).filter(y=>y?.name&&y.status!=='Available')
+ }
  if(x.name)body=body.replace(/<title>[^<]*<\/title>/,()=>'<title>'+esc(x.name)+' | GEMIQUE</title>')
  const detail=`<main><section class="piece"><a href="${path}${category?'?category='+category:''}">← ${bg?'Назад':T('Back')}</a>
  ${gallery(x,bg,img,T,lang)}
@@ -311,6 +315,7 @@ async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.sea
  if(p==='/admin/add')return editor({},!!db,u.searchParams.get('category')==='available'?'Available':'Portfolio');if(!db)return html(nav+'<h1>Creation management</h1>'+warning);if(p==='/admin/edit'){const x=await db.get('catalog:creation:'+id,'json');return x?editor(x,true):html('Not found',404)}if(p==='/admin/photo'){const x=await db.get('catalog:creation:'+id,'json'),photo=x?.photos?.[Number(u.searchParams.get('i'))];return photoResponse(db,photo)}if(p==='/admin/save'&&req.method==='POST'){const f=await req.formData(),oldId=String(f.get('id')||''),old=oldId?await db.get('catalog:creation:'+oldId,'json'):null;if(oldId&&!old)return html('Not found',404);const x={id:old?.id||crypto.randomUUID()};for(const [k] of fields)x[k]=String(f.get(k)||'').trim();for(const k of ['stones','materials','technique'])x[k]=[...f.getAll(k+'_choice'),x[k]].filter(Boolean).join(' · ');x.type=String(f.get('type')||'');x.status=f.get('destination')==='available'?'Available':String(f.get('status')||'Portfolio')
  if((x.type&&!types.includes(x.type))||!statuses.includes(x.status)||(x.price&&(!Number.isFinite(+x.price)||+x.price<0)))return html(nav+'Invalid selection or price',400)
  try{x.translations=overrides(f,old)}catch{return html(nav+"Invalid or duplicate language code",400)}
+ preserve(old)
  const photos=(old?.photos||[]).map((photo,i)=>({photo,ref:'old'+i})).filter((_,i)=>!f.getAll('remove').includes(String(i)))
  const primary=f.get('mainUpload')
  const incoming=[primary,...f.getAll('extraUploads')].filter(file=>file?.size)
@@ -351,6 +356,6 @@ async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.sea
  items.sort((a,b)=>b.updated-a.updated)
  if(saved&&items.some(x=>x.id===saved)){const fresh=await db.get('catalog:creation:'+saved,'json');if(fresh)items=items.map(x=>x.id===saved?fresh:x)}
  return inventory(items,saved)}
- return html('<h1>GEMIQUE</h1><p>Administration · V0.42</p><section><a style="display:block;text-decoration:none" href="/admin/creations"><h2>Existing creations ↗</h2><p>Browse categories · Edit · Delete</p></a></section><section><a style="display:block;text-decoration:none" href="/admin/add"><h2>Add new creation ↗</h2><p>Our Creations · Available Exclusives</p></a></section><section><a href="/admin/enquiries"><h2>Customer enquiries ↗</h2></a><p>Contact · Jewellery · Private Atelier</p></section><a href="/">Return to boutique</a><form method="post" action="/admin/logout"><button>Sign out</button></form>')}
+ return html('<h1>GEMIQUE</h1><p>Administration · V0.43</p><section><a style="display:block;text-decoration:none" href="/admin/creations"><h2>Existing creations ↗</h2><p>Browse categories · Edit · Delete</p></a></section><section><a style="display:block;text-decoration:none" href="/admin/add"><h2>Add new creation ↗</h2><p>Our Creations · Available Exclusives</p></a></section><section><a href="/admin/enquiries"><h2>Customer enquiries ↗</h2></a><p>Contact · Jewellery · Private Atelier</p></section><a href="/">Return to boutique</a><form method="post" action="/admin/logout"><button>Sign out</button></form>')}
 export default{async fetch(req,env){const u=new URL(req.url);if(!(u.pathname==='/admin'||u.pathname.startsWith('/admin/')))return boutique(req,env,u);if(!env.ADMIN_PASSWORD||!env.ADMIN_SESSION_SECRET)return login('Administrator access is awaiting server configuration.');if(u.pathname==='/admin/login'&&req.method==='POST'){const f=await req.formData();if(f.get('username')!=='gemique'||!eq(String(f.get('password')||''),env.ADMIN_PASSWORD))return login('Incorrect username or password.');const token=String(Date.now()+28800000)+'.'+crypto.randomUUID();return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin='+token+'.'+await sign(token,env.ADMIN_SESSION_SECRET)+'; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=28800','Cache-Control':'no-store'}})}if(u.pathname==='/admin/logout'&&req.method==='POST')return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin=; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0'}});const cookie=(req.headers.get('Cookie')||'').match(/(?:^|; )gemique_admin=([^;]+)/)?.[1]||'';const parts=cookie.split('.');if(parts.length!==3||Number(parts[0])<Date.now()||!eq(parts[2],await sign(parts.slice(0,2).join('.'),env.ADMIN_SESSION_SECRET)))return login();try{return await manage(req,env,u)}catch{return html(nav+'<p>Storage error. Check saved creations before retrying.</p>',503)}}};
 

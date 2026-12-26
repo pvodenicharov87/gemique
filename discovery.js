@@ -1,3 +1,5 @@
+import {trails} from './trails.js'
+import {localCopy} from './atelier-copy.js'
 const root='https://gemique.be'
 const kinds=['necklace','bracelet','earrings','ring','brooch','pendant','set','other','all']
 const categories={
@@ -21,17 +23,17 @@ export function productName(x,l){
  return [x.name,[base,stone&&withWord,stone].filter(Boolean).join(' ')].filter(Boolean).join(' – ')
 }
 export function photoLabel(x,l,i){
- return productName(x,l)+(i?', '+(data[l]||data.en)[3]+' '+(i+1):'')
+ return localCopy(x,l).alt?.(i)||productName(x,l)+(i?', '+(data[l]||data.en)[3]+' '+(i+1):'')
 }
 export const imageURL=(x,i)=>root+'/jewel-photo?id='+encodeURIComponent(x.id)+'&i='+i+'&v='+encodeURIComponent(x.updated)
-export function discover(body,l,route,x,esc,cat,url,row){
+export function discover(body,l,route,x,esc,cat,url,row,related){
  const [,intro,origin,,,country]=data[l]
  const group=categories[l].split('|')[kinds.indexOf(cat)]
- const title=x?productName(x,l):group?group+' '+country:row[0]
+ const title=x?localCopy(x,l).title||productName(x,l):group?group+' '+country:row[0]
  const facts=x?compact([x.stones,x.materials,x.technique]):''
- const desc=(x?[title+'.',origin,facts&&facts+'.',x.description]:group?[group+'.',intro]:[row[1]]).filter(Boolean).join(' ').replace(/\s+/g,' ').trim()
+ const desc=(x?localCopy(x,l).title?[title+'.',x.description||facts,origin]:[title+'.',origin,facts&&facts+'.',x.description]:group?[group+'.',intro]:[row[1]]).filter(Boolean).join(' ').replace(/\s+/g,' ').trim()
  const brief=desc.length>158?desc.slice(0,155).replace(/\s+\S*$/,'').replace(/[ ·,.;]+$/,'')+'…':desc
- const org={'@type':'Organization','@id':root+'/#organization',name:'GEMIQUE',url:root+'/',address:{'@type':'PostalAddress',addressCountry:'BE'}}
+ const org={'@type':'Organization','@id':root+'/#organization',name:'GEMIQUE',url:root+'/'}
  const artist={'@type':'Person','@id':root+'/artist#galline',name:'Galline',url:root+'/artist'}
  const images=x?(x.photos||[]).map((_,i)=>imageURL(x,i)):[]
  const graph=[org,artist]
@@ -49,6 +51,7 @@ export function discover(body,l,route,x,esc,cat,url,row){
   }else item.creator={'@id':artist['@id']}
   graph.push(item);page.mainEntity={'@id':item['@id']}
  }
+ body=trails(body,l,route,x,esc,cat,url,graph,related)
  graph.push(page)
  const json=JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')
  const head='<script type="application/ld+json">'+json+'</script><meta property="og:title" content="'+esc(title)+' | GEMIQUE"><meta property="og:description" content="'+esc(brief)+'"><meta property="og:url" content="'+esc(url)+'">'+(images.length?'<meta property="og:image" content="'+esc(images[0])+'">':'')

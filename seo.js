@@ -43,10 +43,10 @@ bg:[
 ['Galline, авторът зад GEMIQUE','Запознайте се с Galline и нейното изкуство да създава бижута от камъни и мъниста.'],
 ['Контакти с ателието','Попитайте за конкретно бижу или обсъдете своя идея с ателието на GEMIQUE в Белгия.'],
 ['Налични бижута','Вижте наличните бижута на Galline с цените и детайлите на всяко творение.']]}
-export function metadata(body,lang,route,piece,esc,cat,url){
+export function metadata(body,lang,route,piece,esc,cat,url,related){
  const row=copy[lang]?.[pages.indexOf(route)]
  if(!row)return body
- return discover(body,lang,route,piece,esc,cat,url,row)
+ return discover(body,lang,route,piece,esc,cat,url,row,related)
 }
 const dutch=new Map(Object.entries({
  'HOME':'Home','OUR PHILOSOPHY':'Onze filosofie','OUR CREATIONS':'Onze creaties','AVAILABLE EXCLUSIVES':'Beschikbare juwelen','THE PRIVATE ATELIER':'Privéatelier','THE ARTIST':'De ontwerpster','THE ARTIST BEHIND GEMIQUE':'De ontwerpster achter GEMIQUE',
