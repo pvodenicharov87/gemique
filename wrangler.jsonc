@@ -6,8 +6,26 @@
     "binding": "ASSETS",
     "run_worker_first": [
       "/admin",
-      "/admin/*"
+      "/admin/*",
+      "/jewel-photo",
+      "/available",
+      "/available.html",
+      "/available/",
+      "/creations",
+      "/creations.html",
+      "/creations/",
+      "/bg/available",
+      "/bg/available.html",
+      "/bg/available/",
+      "/bg/creations",
+      "/bg/creations.html",
+      "/bg/creations/"
     ]
   },
-  "main": "worker.js"
+  "main": "worker.js",
+  "kv_namespaces": [
+    {
+      "binding": "GEMIQUE_DATA"
+    }
+  ]
 }
