@@ -1,4 +1,4 @@
-const enc=new TextEncoder();const html=(body,status=200,headers={})=>new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GEMIQUE · Administration</title><style>body{background:#100d13;color:#e5dce9;font:16px Georgia,serif;margin:0;padding:32px 18px}main{max-width:760px;margin:6vh auto}h1{letter-spacing:.13em;color:#e2dce6}small,p{color:#c3a9dc}form,section{border:1px solid #55435d;padding:24px;margin:20px 0}label{display:block;margin:16px 0}input,select,textarea{display:block;width:100%;box-sizing:border-box;padding:12px;background:#19121f;color:white;border:1px solid #705781;margin-top:8px}textarea{min-height:110px}button:disabled{opacity:.45}button,a{color:#e5dce9}button{background:#392644;border:1px solid #a68bb8;padding:12px 20px;cursor:pointer}article{border-bottom:1px solid #55435d;padding:16px 0}</style><main><small>GEMIQUE · PRIVATE ADMINISTRATION</small>'+body+'</main></html>',{status,headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow',...headers}});async function sign(value,key){const k=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(value))),b=>b.toString(16).padStart(2,'0')).join('')}function eq(a,b){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}const login=(msg='')=>html('<h1>GEMIQUE</h1><p>Administrator access · V0.29</p><form method="post" action="/admin/login"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button><p>'+msg+'</p></form><a href="/">Return to boutique</a>');
+const enc=new TextEncoder();const html=(body,status=200,headers={})=>new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GEMIQUE · Administration</title><style>body{background:#100d13;color:#e5dce9;font:16px Georgia,serif;margin:0;padding:32px 18px}main{max-width:760px;margin:6vh auto}h1{letter-spacing:.13em;color:#e2dce6}small,p{color:#c3a9dc}form,section{border:1px solid #55435d;padding:24px;margin:20px 0}label{display:block;margin:16px 0}input,select,textarea{display:block;width:100%;box-sizing:border-box;padding:12px;background:#19121f;color:white;border:1px solid #705781;margin-top:8px}textarea{min-height:110px}button:disabled{opacity:.45}button,a{color:#e5dce9}button{background:#392644;border:1px solid #a68bb8;padding:12px 20px;cursor:pointer}article{border-bottom:1px solid #55435d;padding:16px 0}</style><main><small>GEMIQUE · PRIVATE ADMINISTRATION</small>'+body+'</main></html>',{status,headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow',...headers}});async function sign(value,key){const k=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(value))),b=>b.toString(16).padStart(2,'0')).join('')}function eq(a,b){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}const login=(msg='')=>html('<h1>GEMIQUE</h1><p>Administrator access · V0.30</p><form method="post" action="/admin/login"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button><p>'+msg+'</p></form><a href="/">Return to boutique</a>');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const types=['Necklace','Bracelet','Earrings','Ring','Brooch','Pendant','Jewellery set','Other'],statuses=['Portfolio','Available','Reserved','Sold'];
 const fields=[['name','Creation name'],['stones','Gemstones'],['materials','Materials'],['technique','Technique'],['price','Price (EUR)'],['description','Description (EN)']];
@@ -154,10 +154,11 @@ function inspired(x,bg){
  const q=new URLSearchParams({inspiration:x.name||type||'GEMIQUE',id:x.id,type,stone,materials:[stone,x.materials].filter(Boolean).join(' · '),technique:x.technique||''})
  return `<div style="text-align:center;margin:32px auto"><a id="inspired-link" style="display:inline-block;padding:16px 22px;color:#eddef8;border:1px solid #967ba9;text-decoration:none" href="${bg?'/bg':''}/atelier?${esc(q.toString())}">${bg?'Поръчайте творение, вдъхновено от това бижу':'Request a creation inspired by this piece'} ↗</a><small style="display:block;margin:14px;color:#c3a9dc">${bg?'Всяко ново творение остава уникално.':'Every new creation remains unique.'}</small></div>`
 }
+// Pre-launch records and their images stay private under the original creation: keys.
 async function boutique(req,env,u){
  const db=env.GEMIQUE_DATA,path=u.pathname,bg=path.startsWith('/bg/'),available=path.includes('/available')
  if(path==='/jewel-photo'){
- const x=await db?.get('creation:'+u.searchParams.get('id'),'json')
+ const x=await db?.get('catalog:creation:'+u.searchParams.get('id'),'json')
  return photoResponse(db,x?.photos?.[Number(u.searchParams.get('i'))])
  }
  const res=await env.ASSETS.fetch(req)
@@ -165,7 +166,7 @@ async function boutique(req,env,u){
  const id=u.searchParams.get('piece'),items=[]
  let cursor
  do{
- const page=id?{keys:[{name:'creation:'+id}],list_complete:true}:await db.list({prefix:'creation:',cursor})
+ const page=id?{keys:[{name:'catalog:creation:'+id}],list_complete:true}:await db.list({prefix:'catalog:creation:',cursor})
  for(const k of page.keys){
  const x=k.metadata||await db.get(k.name,'json')
  if(x&&(x.status==='Available')===available)items.push(x)
@@ -179,7 +180,7 @@ async function boutique(req,env,u){
  const status=bg?['','Налично','Резервирано','Продадено'][statuses.indexOf(x.status)]:(x.status==='Portfolio'?'':x.status)
  return `<div><h2>${esc(x.name||x.type||'GEMIQUE')}</h2><dl>${[x.type,x.stones,x.materials,x.technique].map((v,i)=>v?`<div><dt>${labels[i]}</dt><dd>${esc(v)}</dd></div>`:'').join('')}</dl><p>${esc(status)} ${available&&x.price?'€'+esc(x.price):''}</p></div>`
  }
- let body=(await res.text()).replace(/<footer>[^<]*<\/footer>/,()=>'<footer>GEMIQUE · V0.29 · '+(bg?'Публикувани':'Published')+' '+items.length+'</footer>')
+ let body=(await res.text()).replace(/<footer>[^<]*<\/footer>/,()=>'<footer>GEMIQUE · V0.30 · '+(bg?'Публикувани':'Published')+' '+items.length+'</footer>')
  if(id){
  const x=items[0]
  if(!x)return new Response('Not found',{status:404})
@@ -190,6 +191,8 @@ async function boutique(req,env,u){
  }else{
  const cards=items.sort((a,b)=>b.updated-a.updated).map(x=>`<a class="collection-entry" data-type="${x.type==='Jewellery set'?'set':esc(x.type.toLowerCase()||'other')}" href="?piece=${x.id}">${(x.count||x.photos?.length)?`<img src="${img(x,0)}" alt="${esc(x.name)}">`:'<div></div>'}${info(x)}</a>`).join('')
  body=body.replace(/<div class=["']?collection-list["']?>/,m=>m+cards)
+ if(items.length)body=body.replace('class="collection-empty"','class="collection-empty" hidden')
+ else body=body.replace(/<div class="collection-filters"[^]*?<\/div>/,'')
  }
  const headers=new Headers(res.headers)
  for(const h of ['content-length','content-encoding','etag','last-modified'])headers.delete(h)
@@ -197,7 +200,7 @@ async function boutique(req,env,u){
  return new Response(body,{headers})
 }
 async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.searchParams.get('id');if(p==='/admin/add'&&!['portfolio','available'].includes(u.searchParams.get('category')))return html(nav+'<h1>Add new creation</h1><p>Where should it appear?</p><section><a style="display:block" href="/admin/add?category=portfolio"><h2>Some of Our Creations ↗</h2><p>Portfolio · No public price or Buy button</p></a></section><section><a style="display:block" href="/admin/add?category=available"><h2>Available Exclusives ↗</h2><p>For sale · Price in EUR · Buy button (payments coming later)</p></a></section>')
- if(p==='/admin/add')return editor({},!!db,u.searchParams.get('category')==='available'?'Available':'Portfolio');if(!db)return html(nav+'<h1>Creation management</h1>'+warning);if(p==='/admin/edit'){const x=await db.get('creation:'+id,'json');return x?editor(x,true):html('Not found',404)}if(p==='/admin/photo'){const x=await db.get('creation:'+id,'json'),photo=x?.photos?.[Number(u.searchParams.get('i'))];return photoResponse(db,photo)}if(p==='/admin/save'&&req.method==='POST'){const f=await req.formData(),oldId=String(f.get('id')||''),old=oldId?await db.get('creation:'+oldId,'json'):null;if(oldId&&!old)return html('Not found',404);const x={id:old?.id||crypto.randomUUID()};for(const [k] of fields)x[k]=String(f.get(k)||'').trim();for(const k of ['stones','materials','technique'])x[k]=[...f.getAll(k+'_choice'),x[k]].filter(Boolean).join(' · ');x.type=String(f.get('type')||'');x.status=f.get('destination')==='available'?'Available':String(f.get('status')||'Portfolio')
+ if(p==='/admin/add')return editor({},!!db,u.searchParams.get('category')==='available'?'Available':'Portfolio');if(!db)return html(nav+'<h1>Creation management</h1>'+warning);if(p==='/admin/edit'){const x=await db.get('catalog:creation:'+id,'json');return x?editor(x,true):html('Not found',404)}if(p==='/admin/photo'){const x=await db.get('catalog:creation:'+id,'json'),photo=x?.photos?.[Number(u.searchParams.get('i'))];return photoResponse(db,photo)}if(p==='/admin/save'&&req.method==='POST'){const f=await req.formData(),oldId=String(f.get('id')||''),old=oldId?await db.get('catalog:creation:'+oldId,'json'):null;if(oldId&&!old)return html('Not found',404);const x={id:old?.id||crypto.randomUUID()};for(const [k] of fields)x[k]=String(f.get(k)||'').trim();for(const k of ['stones','materials','technique'])x[k]=[...f.getAll(k+'_choice'),x[k]].filter(Boolean).join(' · ');x.type=String(f.get('type')||'');x.status=f.get('destination')==='available'?'Available':String(f.get('status')||'Portfolio')
  if((x.type&&!types.includes(x.type))||!statuses.includes(x.status)||(x.price&&(!Number.isFinite(+x.price)||+x.price<0)))return html(nav+'Invalid selection or price',400)
  const photos=(old?.photos||[]).map((photo,i)=>({photo,ref:'old'+i})).filter((_,i)=>!f.getAll('remove').includes(String(i)))
  const primary=f.get('mainUpload')
@@ -226,18 +229,18 @@ async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.sea
  x.updated=Date.now()
  const metadata={...x,count:photos.length};delete metadata.description
  x.photos=photos.map(p=>p.photo)
- await db.put('creation:'+x.id,JSON.stringify(x),enc.encode(JSON.stringify(metadata)).length<1024?{metadata}:{})
+ await db.put('catalog:creation:'+x.id,JSON.stringify(x),enc.encode(JSON.stringify(metadata)).length<1024?{metadata}:{})
  for(const p of old?.photos||[])if(p.key&&!x.photos.includes(p))await db.delete(p.key)
  if(req.headers.get('Accept')==='application/json')return Response.json({count:x.photos.length,location:'/admin/creations?published='+x.id})
  return new Response(null,{status:303,headers:{Location:'/admin/'+(x.status==='Available'?'available':'creations')+'?published='+x.id}})}
- if(p==='/admin/delete'&&req.method==='POST'){const f=await req.formData();const key='creation:'+String(f.get('id')),item=await db.get(key,'json');await db.delete(key);for(const photo of item?.photos||[])if(photo.key)await db.delete(photo.key);return new Response(null,{status:303,headers:{Location:'/admin/creations'}})}if(p==='/admin/creations'||p==='/admin/available'){let cursor,items=[];do{const page=await db.list({prefix:'creation:',cursor});for(const k of page.keys){const x=k.metadata||await db.get(k.name,'json');if(x)items.push(x)}cursor=page.list_complete?undefined:page.cursor}while(cursor);
+ if(p==='/admin/delete'&&req.method==='POST'){const f=await req.formData();const key='catalog:creation:'+String(f.get('id')),item=await db.get(key,'json');await db.delete(key);for(const photo of item?.photos||[])if(photo.key)await db.delete(photo.key);return new Response(null,{status:303,headers:{Location:'/admin/creations'}})}if(p==='/admin/creations'||p==='/admin/available'){let cursor,items=[];do{const page=await db.list({prefix:'catalog:creation:',cursor});for(const k of page.keys){const x=k.metadata||await db.get(k.name,'json');if(x)items.push(x)}cursor=page.list_complete?undefined:page.cursor}while(cursor);
  const saved=u.searchParams.get('published')
  if(saved&&!items.some(x=>x.id===saved)){
- const record=await db.get('creation:'+saved,'json')
+ const record=await db.get('catalog:creation:'+saved,'json')
  if(record)items.unshift(record)
  }
  items.sort((a,b)=>b.updated-a.updated)
- if(saved&&items.some(x=>x.id===saved)){const fresh=await db.get('creation:'+saved,'json');if(fresh)items=items.map(x=>x.id===saved?fresh:x)}
+ if(saved&&items.some(x=>x.id===saved)){const fresh=await db.get('catalog:creation:'+saved,'json');if(fresh)items=items.map(x=>x.id===saved?fresh:x)}
  return inventory(items,saved)}
- return html('<h1>GEMIQUE</h1><p>Administration · V0.29</p><section><a style="display:block;text-decoration:none" href="/admin/creations"><h2>Existing creations ↗</h2><p>Browse categories · Edit · Delete</p></a></section><section><a style="display:block;text-decoration:none" href="/admin/add"><h2>Add new creation ↗</h2><p>Our Creations · Available Exclusives</p></a></section><a href="/">Return to boutique</a><form method="post" action="/admin/logout"><button>Sign out</button></form>')}
+ return html('<h1>GEMIQUE</h1><p>Administration · V0.30</p><section><a style="display:block;text-decoration:none" href="/admin/creations"><h2>Existing creations ↗</h2><p>Browse categories · Edit · Delete</p></a></section><section><a style="display:block;text-decoration:none" href="/admin/add"><h2>Add new creation ↗</h2><p>Our Creations · Available Exclusives</p></a></section><a href="/">Return to boutique</a><form method="post" action="/admin/logout"><button>Sign out</button></form>')}
 export default{async fetch(req,env){const u=new URL(req.url);if(!(u.pathname==='/admin'||u.pathname.startsWith('/admin/')))return boutique(req,env,u);if(!env.ADMIN_PASSWORD||!env.ADMIN_SESSION_SECRET)return login('Administrator access is awaiting server configuration.');if(u.pathname==='/admin/login'&&req.method==='POST'){const f=await req.formData();if(f.get('username')!=='gemique'||!eq(String(f.get('password')||''),env.ADMIN_PASSWORD))return login('Incorrect username or password.');const token=String(Date.now()+28800000)+'.'+crypto.randomUUID();return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin='+token+'.'+await sign(token,env.ADMIN_SESSION_SECRET)+'; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=28800','Cache-Control':'no-store'}})}if(u.pathname==='/admin/logout'&&req.method==='POST')return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin=; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0'}});const cookie=(req.headers.get('Cookie')||'').match(/(?:^|; )gemique_admin=([^;]+)/)?.[1]||'';const parts=cookie.split('.');if(parts.length!==3||Number(parts[0])<Date.now()||!eq(parts[2],await sign(parts.slice(0,2).join('.'),env.ADMIN_SESSION_SECRET)))return login();try{return await manage(req,env,u)}catch{return html(nav+'<p>Storage error. Check saved creations before retrying.</p>',503)}}};
