@@ -203,6 +203,10 @@ export function finish(body,state,u,res,machine){
  const credit=machine?'<div style="text-align:center;padding:16px">'+badge+'</div>':''
  body=body.replace('</body>',()=>credit+dialog+'</body>')
  const headers=new Headers(res.headers)
+ if(!machine&&!unavailable&&!u.searchParams.has('inspiration')&&(!id||/\/(creations|available)$/.test(route))){
+  body=body.replace(/<meta[^>]+name=["']robots["'][^>]*>/gi,'')
+  headers.delete('X-Robots-Tag')
+ }
  for(const h of ['content-length','content-encoding','etag','last-modified'])headers.delete(h)
  headers.set('Cache-Control','no-store')
  headers.set('Content-Language',lang)

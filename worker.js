@@ -192,6 +192,26 @@ function inspired(x,bg,T){
 // Pre-launch records and their images stay private under the original creation: keys.
 async function boutique(req,env,u){
  const db=env.GEMIQUE_DATA,path=u.pathname,bg=path.startsWith('/bg/'),available=path.includes('/available')
+ if(path==='/robots.txt')return new Response('User-agent: *\nDisallow: /admin\nAllow: /\nSitemap: https://gemique.be/sitemap.xml\n',{headers:{'Content-Type':'text/plain; charset=utf-8'}})
+ if(path==='/sitemap.xml'){
+  const paths=['/','/philosophy','/creations','/atelier','/artist','/contact']
+  let cursor
+  if(db)do{
+   const batch=await db.list({prefix:'catalog:creation:',cursor})
+   for(const k of batch.keys){
+    const id=k.name.slice('catalog:creation:'.length)
+    if(!/^[a-f0-9-]{36}$/i.test(id))continue
+    const x=k.metadata||await db.get(k.name,'json')
+    if(!x)continue
+    const route=x.status==='Available'?'/available':'/creations'
+    if(!paths.includes(route))paths.push(route)
+    paths.push(route+'?piece='+id)
+   }
+   cursor=batch.list_complete?null:batch.cursor
+  }while(cursor)
+  const urls=['','/bg'].flatMap(prefix=>paths.map(p=>'<url><loc>https://gemique.be'+prefix+p+'</loc></url>')).join('\n')
+  return new Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls+'\n</urlset>',{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'no-store'}})
+ }
  if(path==='/jewel-photo'){
  const x=await db?.get('catalog:creation:'+u.searchParams.get('id'),'json')
  return photoResponse(db,x?.photos?.[Number(u.searchParams.get('i'))])
