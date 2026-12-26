@@ -53,6 +53,120 @@ const dutch=new Map(Object.entries({
  'Created once.':'Eén keer gemaakt.','Never repeated.':'Nooit herhaald.','The art of being unique':'De kunst van het unieke','Discover the essence of GEMIQUE':'Ontdek wat GEMIQUE kenmerkt','A legacy of unique artistry':'Unieke juwelen, met de hand gemaakt in België','Available Exclusives':'Beschikbare juwelen','Exceptional pieces awaiting their owner':'Ontdek welke unieke stukken nog beschikbaar zijn','The Private Atelier':'Privéatelier','Where inspiration becomes art':'Waar jouw idee vorm krijgt','Discover the artist':'Maak kennis met Galline',
  'Back':'Terug','Previous':'Vorige','Next':'Volgende','Jewellery set':'Juwelenset','Sets':'Juwelensets','Type':'Soort juweel','Ask about this creation':'Stel een vraag over dit juweel','Request a creation inspired by this piece':'Laat je inspireren door dit juweel en vraag je eigen ontwerp aan','All languages':'Alle talen','Search languages':'Zoek een taal'
 }))
+for(const [en,nl] of [
+ [
+  "The Art of Being Unique",
+  "De kunst van het unieke"
+ ],
+ [
+  "Luxury is not about having more. It is about having something truly yours.",
+  "Luxe is voor ons een juweel dat helemaal bij je past."
+ ],
+ [
+  "At GEMIQUE, we believe that true beauty lies in individuality. In a world where almost everything can be reproduced, we choose a different path.",
+  "Bij GEMIQUE begint schoonheid bij wat jou uniek maakt. Daarom maken we van elk ontwerp maar één exemplaar."
+ ],
+ [
+  "Nature never creates two identical treasures. Neither do we.",
+  "Ook in de natuur zijn geen twee edelstenen precies gelijk."
+ ],
+ [
+  "Every creation is individually designed and meticulously handcrafted, bringing together the natural beauty of gemstones, carefully selected materials and artistic imagination.",
+  "De kleur, vorm en glans van een steen geven Galline een eerste idee. Ze kiest er de materialen bij en werkt het ontwerp met de hand uit, kraal voor kraal."
+ ],
+ [
+  "One creation. One edition. 1/1.",
+  "Eén ontwerp. Eén exemplaar. 1/1."
+ ],
+ [
+  "Once a piece finds its owner, its design will never be recreated by our artist. Its journey with GEMIQUE ends, and a new story begins.",
+  "Zodra een juweel het atelier verlaat, begint het verhaal van de drager. Galline maakt hetzelfde ontwerp nooit opnieuw."
+ ],
+ [
+  "Exclusivity is not an additional feature of our jewellery. It is the very essence of our existence.",
+  "Die belofte ligt aan de basis van GEMIQUE."
+ ],
+ [
+  "GEMIQUE is not simply about wearing jewellery. It is about owning something that expresses your individuality.",
+  "Zo draag je een juweel dat iets over jou vertelt."
+ ],
+ [
+  "Created once. Never repeated.",
+  "Eén keer gemaakt. Nooit herhaald."
+ ],
+ [
+  "MEET THE ARTIST",
+  "Maak kennis met Galline"
+ ],
+ [
+  "The Artist Behind GEMIQUE",
+  "De ontwerpster achter GEMIQUE"
+ ],
+ [
+  "For Galline, creating jewellery is more than craftsmanship — it is a form of art and personal expression.",
+  "Galline drukt zich uit in kleur, vorm en het ritme van kleine kralen. Juwelen maken is haar ambacht en haar kunst."
+ ],
+ [
+  "Inspired by the natural beauty of gemstones, their colours, shapes and distinctive character, she transforms nature's materials into exquisite creations with an identity of their own.",
+  "Elke edelsteen heeft een eigen karakter. Soms is het de diepte van een kleur die haar treft, soms de manier waarop het licht over een facet glijdt."
+ ],
+ [
+  "Every piece is the result of imagination, patience, precision and attention to the smallest detail. Entirely handcrafted, it carries the individual signature of its artist.",
+  "Van het eerste idee tot het laatste detail werkt Galline met geduld en precisie. In het fijne handwerk herken je haar persoonlijke stijl."
+ ],
+ [
+  "Her work embraces one fundamental philosophy — true uniqueness needs no repetition.",
+  "Voor Galline is een ontwerp af zodra het één keer is gemaakt."
+ ],
+ [
+  "Every GEMIQUE creation exists as a single edition. Rather than being part of a mass-produced collection, it is an individual work of art, destined to become part of its owner's story.",
+  "Van elk GEMIQUE-juweel bestaat dan ook maar één exemplaar. Het krijgt een eigen verhaal bij de persoon die het draagt."
+ ],
+ [
+  "One artist. One inspiration. One unrepeatable creation.",
+  "Eén ontwerpster. Eén ingeving. Eén uniek juweel."
+ ],
+ [
+  "BACK TO HOME",
+  "Terug naar de startpagina"
+ ],
+ [
+  "Tell us which piece caught your eye or share your idea for a creation by Galline.",
+  "Welk juweel trok je aandacht? Vertel ons erover of deel je idee voor een ontwerp van Galline."
+ ],
+ [
+  "We keep your details for 90 days to respond to your enquiry. Sending a request does not place an order.",
+  "We bewaren je gegevens 90 dagen om je vraag te beantwoorden. Met dit formulier plaats je geen bestelling."
+ ],
+ [
+  "Jewellery shipping and maintenance",
+  "Verzending en onderhoud van juwelen"
+ ],
+ [
+  "A bespoke creation",
+  "Een juweel op maat"
+ ],
+ [
+  "General enquiry",
+  "Algemene vraag"
+ ],
+ [
+  "Your name",
+  "Je naam"
+ ],
+ [
+  "Jewellery type",
+  "Soort juweel"
+ ],
+ [
+  "Other",
+  "Andere"
+ ],
+ [
+  "Send enquiry",
+  "Verstuur je vraag"
+ ]
+])dutch.set(en,nl)
 export function editorial(t,lang){
  if(lang!=='nl')return t
  return s=>dutch.has(s.trim())?s.replace(s.trim(),()=>dutch.get(s.trim())):t(s)
