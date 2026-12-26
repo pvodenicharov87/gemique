@@ -1,3 +1,4 @@
+import {validCategory} from './salon.js'
 import {badge} from './badge.js'
 import {reviewed} from './reviewed.js'
 // Public pages only. Never accept arbitrary source text or target codes from a request.
@@ -108,7 +109,7 @@ export function overrides(f,old){
 
 
 // Translate only the site's own templates, before any catalogue data is injected.
-const labels=['Ask about this creation','Enquire about purchasing this piece','Type','Gemstones','Materials','Technique','Available','Reserved','Sold','Back','Buy','Online payments are not yet available.','Request a creation inspired by this piece','Every new creation remains unique.','Previous','Next','Inspired by:','Search languages','All languages']
+const labels=['View all creations','Categories','Ask about this creation','Enquire about purchasing this piece','Type','Gemstones','Materials','Technique','Available','Reserved','Sold','Back','Buy','Online payments are not yet available.','Request a creation inspired by this piece','Every new creation remains unique.','Previous','Next','Inspired by:','Search languages','All languages']
 function template(source,t){
  const walk=x=>typeof x==='string'?t(x):Array.isArray(x)?x.map(walk):Object.fromEntries(Object.entries(x).map(([k,v])=>[k,walk(v)]))
  return source.replace(/<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<[^>]*>|[^<]+/gi,chunk=>{
@@ -183,7 +184,8 @@ export function finish(body,state,u,res,machine){
  const bg=lang==='bg',rtl=/^(ar|fa|he|iw|ur|ps|sd|yi|ckb|ug|dv)(-|$)/.test(lang)
  const route=u.pathname.replace(/^\/bg\//,'/').replace(/\.html$/,'').replace(/\/index$/,'/')
  const id=u.searchParams.get('piece')
- const canonical=c=>'https://gemique.be'+(c==='bg'?'/bg':'')+route+(id?'?piece='+encodeURIComponent(id):'')+(['en','bg'].includes(c)?'':(id?'&':'?')+'lang='+c)
+ const category=!id&&route.endsWith('/creations')&&validCategory(u.searchParams.get('category'))
+ const canonical=c=>'https://gemique.be'+(c==='bg'?'/bg':'')+route+(id?'?piece='+encodeURIComponent(id):category?'?category='+category:'')+(['en','bg'].includes(c)?'':(id||category?'&':'?')+'lang='+c)
  const links=list.slice(0,7).map(([c])=>'<link rel="alternate" hreflang="'+c+'" href="'+escape(canonical(c))+'">').join('')
  const head=(machine&&!bg?'<link rel="alternate machine-translated-from" hreflang="en" href="'+escape(canonical('en'))+'">':'')+'<script>('+detect+')('+safeJSON(list.map(x=>x[0]))+')</script><link rel="canonical" href="'+escape(canonical(lang))+'">'+links+'<link rel="alternate" hreflang="x-default" href="'+escape(canonical('en'))+'">'
  const css='<style>#locale-open,#locales button{border:0;background:none;color:#eee0fc;letter-spacing:1px;cursor:pointer;min-height:44px;padding:4px;font:13px Arial}#locales{width:min(360px,86vw);padding:0;background:#110e16;color:#f4edf9;border:1px solid #55435d;border-radius:12px;max-height:85dvh}#locales::backdrop{background:#050308bb}#locales article{padding:18px}#locales button{float:right;font-size:23px;width:44px}#locales h2{font:23px Georgia;margin:9px 0 18px}#locales input{font:16px Arial;color:white;background:#211927;border:1px solid #594461;padding:12px;width:100%;box-sizing:border-box}#locales section{display:block;overflow:auto;max-height:51dvh;padding:0;margin:8px 0 0;min-height:0}#locales a:not([hidden]){display:block;text-align:start;padding:13px;font:16px Georgia;color:#eee4f3;text-decoration:none}#locales a:hover,#locales a[aria-current]{background:#35273e}#locales a:nth-child(7){border-bottom:1px solid #61486d}#slides{direction:ltr}html[lang] nav a{white-space:normal;overflow-wrap:anywhere}</style>'
@@ -206,3 +208,4 @@ export function finish(body,state,u,res,machine){
  headers.set('Content-Language',lang)
  return new Response(body,{headers})
 }
+
