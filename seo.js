@@ -1,3 +1,4 @@
+import {discover} from './discovery.js'
 export const core=['nl','en','fr','de','bg']
 export const prefix=c=>core.includes(c)&&c!=='en'?'/'+c:''
 const pages=['/','/philosophy','/creations','/atelier','/artist','/contact','/available']
@@ -42,13 +43,10 @@ bg:[
 ['Galline, авторът зад GEMIQUE','Запознайте се с Galline и нейното изкуство да създава бижута от камъни и мъниста.'],
 ['Контакти с ателието','Попитайте за конкретно бижу или обсъдете своя идея с ателието на GEMIQUE в Белгия.'],
 ['Налични бижута','Вижте наличните бижута на Galline с цените и детайлите на всяко творение.']]}
-export function metadata(body,lang,route,piece,esc){
+export function metadata(body,lang,route,piece,esc,cat,url){
  const row=copy[lang]?.[pages.indexOf(route)]
  if(!row)return body
- const title=piece?[piece.name,piece.type].filter(Boolean).join(' – ')||row[0]:row[0]
- const desc=piece?.description?.trim().replace(/\s+/g,' ')||row[1]
- const brief=desc.length>158?desc.slice(0,155).replace(/\s+\S*$/,'')+'…':desc
- return body.replace(/<title>[^<]*<\/title>/i,()=>'<title>'+esc(title)+' | GEMIQUE</title>').replace(/<meta name="description"[^>]*>/i,()=>'<meta name="description" content="'+esc(brief)+'">')
+ return discover(body,lang,route,piece,esc,cat,url,row)
 }
 const dutch=new Map(Object.entries({
  'HOME':'Home','OUR PHILOSOPHY':'Onze filosofie','OUR CREATIONS':'Onze creaties','AVAILABLE EXCLUSIVES':'Beschikbare juwelen','THE PRIVATE ATELIER':'Privéatelier','THE ARTIST':'De ontwerpster','THE ARTIST BEHIND GEMIQUE':'De ontwerpster achter GEMIQUE',
