@@ -1,30 +1,80 @@
-const enc=new TextEncoder();const html=(body,status=200,headers={})=>new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GEMIQUE · Administration</title><style>body{background:#100d13;color:#e5dce9;font:16px Georgia,serif;margin:0;padding:32px 18px}main{max-width:760px;margin:6vh auto}h1{letter-spacing:.13em;color:#e2dce6}small,p{color:#c3a9dc}form,section{border:1px solid #55435d;padding:24px;margin:20px 0}label{display:block;margin:16px 0}input,select,textarea{display:block;width:100%;box-sizing:border-box;padding:12px;background:#19121f;color:white;border:1px solid #705781;margin-top:8px}textarea{min-height:110px}button:disabled{opacity:.45}button,a{color:#e5dce9}button{background:#392644;border:1px solid #a68bb8;padding:12px 20px;cursor:pointer}article{border-bottom:1px solid #55435d;padding:16px 0}</style><main><small>GEMIQUE · PRIVATE ADMINISTRATION</small>'+body+'</main></html>',{status,headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow',...headers}});async function sign(value,key){const k=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(value))),b=>b.toString(16).padStart(2,'0')).join('')}function eq(a,b){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}const login=(msg='')=>html('<h1>GEMIQUE</h1><p>Administrator access · V0.26</p><form method="post" action="/admin/login"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button><p>'+msg+'</p></form><a href="/">Return to boutique</a>');
+const enc=new TextEncoder();const html=(body,status=200,headers={})=>new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GEMIQUE · Administration</title><style>body{background:#100d13;color:#e5dce9;font:16px Georgia,serif;margin:0;padding:32px 18px}main{max-width:760px;margin:6vh auto}h1{letter-spacing:.13em;color:#e2dce6}small,p{color:#c3a9dc}form,section{border:1px solid #55435d;padding:24px;margin:20px 0}label{display:block;margin:16px 0}input,select,textarea{display:block;width:100%;box-sizing:border-box;padding:12px;background:#19121f;color:white;border:1px solid #705781;margin-top:8px}textarea{min-height:110px}button:disabled{opacity:.45}button,a{color:#e5dce9}button{background:#392644;border:1px solid #a68bb8;padding:12px 20px;cursor:pointer}article{border-bottom:1px solid #55435d;padding:16px 0}</style><main><small>GEMIQUE · PRIVATE ADMINISTRATION</small>'+body+'</main></html>',{status,headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow',...headers}});async function sign(value,key){const k=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(value))),b=>b.toString(16).padStart(2,'0')).join('')}function eq(a,b){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}const login=(msg='')=>html('<h1>GEMIQUE</h1><p>Administrator access · V0.27</p><form method="post" action="/admin/login"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button><p>'+msg+'</p></form><a href="/">Return to boutique</a>');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const types=['Necklace','Bracelet','Earrings','Ring','Brooch','Pendant','Jewellery set','Other'],statuses=['Portfolio','Available','Reserved','Sold'];
 const fields=[['name','Creation name'],['stones','Gemstones'],['materials','Materials'],['technique','Technique'],['price','Price (EUR)'],['description','Description (EN)']];
-const nav='<p><a href="/admin">Dashboard</a> · <a href="/admin/add">Add creation</a> · <a href="/admin/creations">Our Creations</a> · <a href="/admin/available">Available Exclusives</a></p>';
+const nav='<p><a href="/admin">Dashboard</a> · <a href="/admin/creations">Existing creations</a> · <a href="/admin/add">Add new creation</a></p>';
 const options={stones:['Onyx','Amethyst','Rose quartz','Tourmaline','Fluorite','Agate','Labradorite','Garnet','Moonstone','Turquoise','Aquamarine','Citrine','Pearl','Jade','Swarovski crystal'],materials:['Silver 925','Gold','Gold-plated silver','Miyuki','TOHO','Jewellery cord','Crystal','Stainless steel'],technique:['Handwoven beadwork','Fine beadwork','Complex decorative weave','Stringing','Wire wrapping','Chain','Mixed technique','Handcrafted']};function picker(k,l,value){const selected=String(value||'').split(' · ');return '<fieldset><legend>'+l+'</legend>'+options[k].map(v=>'<label style="display:inline-flex;align-items:center;margin:5px 12px 5px 0;gap:6px"><input style="width:auto;margin:0" type="checkbox" name="'+k+'_choice" value="'+esc(v)+'"'+(selected.includes(v)?' checked':'')+'>'+esc(v)+'</label>').join('')+'<label>Other / custom<input name="'+k+'" value="'+esc(selected.filter(v=>!options[k].includes(v)).join(' · '))+'"></label></fieldset>'}const warning='<p>Storage not connected. You can inspect the form, but saving requires the GEMIQUE_DATA binding.</p>';
+function gallery(x,bg,img){
+ if(!x.photos.length)return ''
+ const count=x.photos.length
+ return `<div style="position:relative;margin:24px 0">
+ <div id="slides" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none">${x.photos.map((_,i)=>`<img style="flex:0 0 100%;min-width:0;width:100%;height:min(64vh,640px);object-fit:contain;scroll-snap-align:start" src="${img(x,i)}" alt="${esc(x.name)} ${i+1}">`).join('')}</div>
+ ${count>1?`<style>.turn{position:absolute;top:45%;background:#160f1ece;color:white;border:1px solid #80678b;border-radius:50%;width:42px;height:42px;font-size:26px;cursor:pointer}#thumbs{display:flex;gap:9px;overflow:auto;margin-top:12px}#thumbs button{padding:2px;background:none;border:1px solid transparent;cursor:pointer}#thumbs button[aria-current=true]{border-color:#c591ee}</style>
+ <button class="turn" style="left:4px" aria-label="${bg?'Предишна':'Previous'}" onclick="showPic(-1)">‹</button><button class="turn" style="right:4px" aria-label="${bg?'Следваща':'Next'}" onclick="showPic(1)">›</button>
+ <div id="thumbs">${x.photos.map((_,i)=>`<button aria-current="${i===0}" onclick="showPic(0,${i})"><img style="width:68px;height:68px;object-fit:cover" src="${img(x,i)}" alt="${i+1}"></button>`).join('')}</div>
+ <script>
+ const track=document.getElementById('slides'),tiles=document.getElementById('thumbs').children;
+ function currentPic(){return Math.round(track.scrollLeft/track.clientWidth)}
+ function showPic(d,i=(currentPic()+d+tiles.length)%tiles.length){track.scrollTo({left:i*track.clientWidth,behavior:'smooth'})}
+ track.onscroll=()=>Array.from(tiles).forEach((t,i)=>t.setAttribute('aria-current',String(i===currentPic())))
+ </script>`:''}</div>`
+}
+function inventory(items,saved){
+ const url=x=>'/'+(x.status==='Available'?'available':'creations')+'?piece='+encodeURIComponent(x.id)+'&amp;v='+x.updated
+ const row=x=>`<article style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+ ${(x.count||x.photos?.length)?`<img width="100" height="110" style="object-fit:contain" src="/admin/photo?id=${x.id}&i=0&v=${x.updated}">`:'<small>No photo</small>'}
+ <div style="flex:1;min-width:180px;overflow-wrap:anywhere"><h3>${esc(x.name||x.type||'GEMIQUE')}</h3>
+ <p>${esc(x.status)} ${x.price?' · €'+esc(x.price):''} · ${x.count??x.photos?.length??0} photos</p>
+ <a href="/admin/edit?id=${x.id}">Edit</a> · <a href="${url(x)}">View publication ↗</a></div>
+ <form style="border:0;padding:0;margin:0" method="post" action="/admin/delete" onsubmit="return confirm('Delete this creation and its photos from the website?')"><input type="hidden" name="id" value="${x.id}"><button>Delete</button></form></article>`
+ const hit=items.find(x=>x.id===saved)
+ return html(nav+'<h1>Existing creations</h1>'+(hit?`<p>Saved · ${esc(hit.name)} · ${hit.count??hit.photos.length} photos · <a href="${url(hit)}">View publication ↗</a></p>`:'')+
+ ['Available Exclusives','Our Creations'].map((title,i)=>{
+ const list=items.filter(x=>(x.status==='Available')===(i===0))
+ return `<section id="${i?'portfolio':'available'}"><h2>${title} (${list.length})</h2>`+[...types,''].map(type=>{
+ const group=list.filter(x=>(x.type||'')===type)
+ return `<details ${group.length?'open':''}><summary style="cursor:pointer;padding:12px 0;color:#d4b8ea">${type||'Uncategorised'} (${group.length})</summary>${group.map(row).join('')}</details>`
+ }).join('')+'</section>'
+ }).join(''))
+}
 function previews(){
- const input=document.querySelector('#photos'),area=document.querySelector('#preview'),form=input.form,btn=form.querySelector('button'),note=document.querySelector('#photoNote')
- const pending=[]
+ const el=id=>document.getElementById(id),main=el('mainPhoto'),more=el('extraPhotos'),form=main.form,save=el('publish'),note=el('photoNote')
+ const original=Array.from(el('stored').querySelectorAll('img'),(im,i)=>({src:im.src,old:i}))
+ const pics=[...original]
  let busy=false
- function update(){
- const radios=[...form.querySelectorAll('[name=cover]')]
- for(const r of radios)r.disabled=!!r.parentElement.querySelector('[name=remove]:checked')
- const active=radios.filter(r=>!r.disabled)
- if(active.length&&!active.some(r=>r.checked))active[0].checked=true
- form.elements.expected.value=active.length
- note.textContent=busy?'Preparing photos…':active.length?active.length+' / 8 photos · select Main photo':'No photo selected'
- btn.disabled=busy||active.length>8||form.dataset.ready!=='true'
+ function lock(value){
+ busy=value
+ for(const button of form.querySelectorAll('button'))button.disabled=value
+ main.disabled=value;more.disabled=value||!pics.length||pics.length>=8
+ save.disabled=value||form.dataset.ready!=='true'
+ }
+ function render(){
+ el('primary').replaceChildren();el('extras').replaceChildren()
+ pics.forEach((pic,i)=>{
+ const box=document.createElement('div'),image=new Image()
+ image.src=pic.src;image.alt=i?'Additional photo '+i:'Main photo'
+ box.append(image)
+ function action(title,fn){
+ const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=()=>{fn();render()};box.append(b)
+ }
+ if(i)action('Make main',()=>pics.unshift(...pics.splice(i,1)))
+ action('Remove',()=>{pics.splice(i,1);if(pic.file)URL.revokeObjectURL(pic.src)})
+ el(i?'extras':'primary').append(box)
+ })
+ note.textContent=pics.length?pics.length+' / 8 photos · Main photo appears first.':'No photo yet. Choose a main photo first.'
+ el('mainLabel').textContent=pics.length?'Replace main photo':'Add main photo'
+ lock(false)
  }
  async function prepare(file){
  if(!file.size)throw Error()
+ if(file.size<=2097152&&['image/jpeg','image/webp','image/png'].includes(file.type)){
+ const im=new Image();im.src=URL.createObjectURL(file)
+ try{await im.decode();return file}finally{URL.revokeObjectURL(im.src)}
+ }
  const bitmap=await createImageBitmap(file)
  try{
- if(file.size<=2097152&&['image/jpeg','image/webp','image/png'].includes(file.type))return file
- const canvas=document.createElement('canvas')
  for(const size of [2400,1800,1280]){
- const scale=Math.min(1,size/Math.max(bitmap.width,bitmap.height))
+ const canvas=document.createElement('canvas'),scale=Math.min(1,size/Math.max(bitmap.width,bitmap.height))
  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale))
  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height)
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.93))
@@ -33,46 +83,41 @@ function previews(){
  throw Error()
  }finally{bitmap.close()}
  }
- input.onchange=async()=>{
- const batch=Array.from(input.files)
- input.value=''
- if(!batch.length)return
- if(+form.elements.expected.value+batch.length>8)return alert('Maximum 8 photos. Select fewer images.')
- busy=true;input.disabled=true;update()
+ for(const input of [main,more])input.onchange=async()=>{
+ const batch=Array.from(input.files);input.value=''
+ if(!batch.length||busy)return
+ if(input===more&&batch.length+pics.length>8)return alert('Up to 8 photos including the main one.')
+ lock(true);note.textContent='Preparing photos…'
  try{
- for(const file of batch){
- const ready=await prepare(file)
- const box=document.createElement('div'),img=new Image(100),r=document.createElement('input'),label=document.createElement('label'),remove=document.createElement('button')
- img.src=URL.createObjectURL(ready);r.type='radio';r.name='cover';r.value='new'+pending.length
- pending.push(ready);label.append(r,' Main photo');remove.type='button';remove.textContent='Remove'
- remove.onclick=()=>{pending.splice([...area.children].indexOf(box),1);URL.revokeObjectURL(img.src);box.remove();area.querySelectorAll('input').forEach((el,i)=>el.value='new'+i);update()}
- box.append(img,label,remove);area.append(box)
+ for(const source of batch){
+ const file=await prepare(source),pic={file,src:URL.createObjectURL(file)}
+ if(input===main){if(pics[0]?.file)URL.revokeObjectURL(pics[0].src);pics[0]=pic}
+ else pics.push(pic)
  }
- }catch{alert('Could not read a photo. Please select a JPEG, PNG or WebP and check the previews.')}
- finally{input.disabled=false;busy=false;update()}
+ }catch{alert('Could not read the image. Select JPEG, PNG or WebP. Check the previews before saving.')}
+ finally{render()}
  }
- form.addEventListener('change',update)
- 
- form.onsubmit=async event=>{
- event.preventDefault()
- update()
- if(btn.disabled||(+form.elements.expected.value===0&&!confirm('Publish without a photo?')))return false
- btn.disabled=true;btn.textContent='Publishing…'
- const body=new FormData(form)
- body.delete('photos')
- for(const file of pending)body.append('photos',file)
- busy=true
+ form.onsubmit=async e=>{
+ e.preventDefault()
+ if(busy||(!pics.length&&!confirm('Publish without a photo?')))return
+ const data=new FormData(form)
+ data.set('expected',String(pics.length))
+ original.forEach((pic,i)=>{if(!pics.includes(pic))data.append('remove',String(i))})
+ let n=0
+ for(const pic of pics){
+ if(pic.file)data.append('photos',pic.file,pic.file.name)
+ data.append('sequence',pic.file?'new'+n++:'old'+pic.old)
+ }
+ lock(true);save.textContent='Publishing…'
  try{
- const response=await fetch(form.action,{method:'POST',body})
- if(response.ok&&response.redirected&&new URL(response.url).searchParams.has('published')){
- location.assign(response.url);return
+ const res=await fetch(form.action,{method:'POST',body:data,headers:{Accept:'application/json'}})
+ const reply=await res.json()
+ if(!res.ok||reply.count!==pics.length||!reply.location)throw Error()
+ location.assign(reply.location)
+ }catch{lock(false);save.textContent='Save & publish';alert('Save not confirmed. Your selections are still here. Check existing creations in a new tab before retrying.')}
  }
- alert('Publication not confirmed. Check saved creations and sign-in before retrying.')
- }catch{alert('Connection interrupted. Check saved creations before retrying.')}
- busy=false;update();btn.textContent='Save & publish'
- }
- window.onpageshow=()=>{busy=false;update();btn.textContent='Save & publish'}
- update()
+ window.onpageshow=()=>{render();save.textContent='Save & publish'}
+ render()
 }
 function editor(x={},ready=false,category='Portfolio'){
  const select=(key,label,values,current)=>`<label>${label}<select name="${key}">${values.map(v=>`<option value="${esc(v)}" ${current===v?'selected':''}>${esc(v||'—')}</option>`).join('')}</select></label>`
@@ -87,9 +132,12 @@ function editor(x={},ready=false,category='Portfolio'){
  ${fields.slice(1,4).map(([k,l])=>picker(k,l,x[k])).join('')}
  <label>Price (EUR, optional)<input type="number" min="0" step="0.01" name="price" value="${esc(x.price)}"></label>
  <label>Description (EN)<textarea name="description">${esc(x.description)}</textarea></label>
- <label>Photos · up to 8 · large photos automatically resized<input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
- <div class="existing">${(x.photos||[]).map((p,i)=>`<div><img width="100" src="/admin/photo?id=${x.id}&i=${i}"><br><input type="radio" name="cover" id="c${i}" value="old${i}" ${i?'':'checked'}><label style="display:inline" for="c${i}"> Main photo</label><label><input type="checkbox" name="remove" value="${i}"> Remove</label></div>`).join('')}</div>
- <input type="hidden" name="expected"><p id="photoNote" role="status"></p><div id="preview"></div><button ${ready?'':'disabled'}>Save &amp; publish</button></form><script>(${previews})()</script>`)
+ <fieldset><legend>1 · Main photo</legend>
+<style>#primary img,#extras img{display:block;width:100%;height:145px;object-fit:contain;margin:8px 0}#primary img{height:240px}#extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}#extras button,#primary button{padding:9px;margin:3px}input:disabled{opacity:.55}summary{font-size:18px}</style>
+<div id="stored" hidden>${(x.photos||[]).map((_,i)=>`<img src="/admin/photo?id=${x.id}&i=${i}&v=${x.updated}">`).join("")}</div>
+<div id="primary"></div><label><span id="mainLabel">Add main photo</span><input id="mainPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label></fieldset>
+<fieldset><legend>2 · Additional photos</legend><div id="extras"></div><label>Add more photos<input id="extraPhotos" type="file" multiple accept="image/jpeg,image/png,image/webp" disabled></label></fieldset>
+<p id="photoNote" role="status"></p><button id="publish" disabled>Save &amp; publish</button></form><script>(${previews})()</script>`)
 }
 async function photoResponse(db,photo){
  if(!photo)return new Response('Not found',{status:404})
@@ -115,19 +163,18 @@ async function boutique(req,env,u){
  cursor=page.list_complete?undefined:page.cursor
  }while(cursor)
  
- const img=(x,i)=>`/jewel-photo?id=${encodeURIComponent(x.id)}&amp;i=${i}`
+ const img=(x,i)=>`/jewel-photo?id=${encodeURIComponent(x.id)}&amp;i=${i}&amp;v=${x.updated}`
  function info(x){
  const labels=bg?['Вид','Камъни','Материали','Техника']:['Type','Gemstones','Materials','Technique']
  const status=bg?['','Налично','Резервирано','Продадено'][statuses.indexOf(x.status)]:(x.status==='Portfolio'?'':x.status)
  return `<div><h2>${esc(x.name||x.type||'GEMIQUE')}</h2><dl>${[x.type,x.stones,x.materials,x.technique].map((v,i)=>v?`<div><dt>${labels[i]}</dt><dd>${esc(v)}</dd></div>`:'').join('')}</dl><p>${esc(status)} ${available&&x.price?'€'+esc(x.price):''}</p></div>`
  }
- let body=(await res.text()).replace(/<footer>[^<]*<\/footer>/,()=>'<footer>GEMIQUE · V0.26 · '+(bg?'Публикувани':'Published')+' '+items.length+'</footer>')
+ let body=(await res.text()).replace(/<footer>[^<]*<\/footer>/,()=>'<footer>GEMIQUE · V0.27 · '+(bg?'Публикувани':'Published')+' '+items.length+'</footer>')
  if(id){
  const x=items[0]
  if(!x)return new Response('Not found',{status:404})
  const detail=`<main><section style="max-width:780px;margin:50px auto;padding:24px"><a href="${path}">← ${bg?'Назад':'Back'}</a>
- ${x.photos.length?`<img id="heroPiece" style="display:block;width:100%;max-height:65vh;object-fit:contain;margin:24px auto" src="${img(x,0)}" alt="${esc(x.name)}">`:''}
- ${x.photos.length>1?x.photos.map((_,i)=>`<button style="background:none;border:0;cursor:pointer" onclick="document.getElementById('heroPiece').src=this.firstChild.src"><img width="72" src="${img(x,i)}" alt="${i+1}"></button>`).join(''):''}
+ ${gallery(x,bg,img)}
  ${info(x)}<p style="white-space:pre-wrap">${esc(x.description)}</p></section></main>`
  body=body.replace(/<main>[\s\S]*?<\/main>/,()=>detail)
  }else{
@@ -147,8 +194,17 @@ async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.sea
  if(files.length+photos.length>8||files.some(file=>!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>2097152))return html(nav+'Check photo format, count and size.',400)
  for(const [i,file] of files.entries()){
  const key='image:'+crypto.randomUUID()
- await db.put(key,await file.arrayBuffer())
+ const bytes=await file.arrayBuffer()
+ if(!bytes.byteLength) return html('Empty image',400)
+ await db.put(key,bytes)
+ if(req.headers.get('Accept')==='application/json'&&(await db.get(key,'arrayBuffer'))?.byteLength!==bytes.byteLength)throw Error('Image transfer failed')
  photos.push({ref:'new'+i,photo:{key,type:file.type}})
+ }
+ const order=f.getAll('sequence')
+ if(order.length){
+ const byRef=new Map(photos.map(p=>[p.ref,p]))
+ if(order.length!==photos.length||new Set(order).size!==photos.length||order.some(k=>!byRef.has(k)))return html('Invalid photo order',400)
+ photos.splice(0,photos.length,...order.map(k=>byRef.get(k)))
  }
  const chosen=photos.findIndex(p=>p.ref===f.get('cover'))
  if(chosen>0)photos.unshift(...photos.splice(chosen,1))
@@ -157,14 +213,16 @@ async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.sea
  x.photos=photos.map(p=>p.photo)
  await db.put('creation:'+x.id,JSON.stringify(x),enc.encode(JSON.stringify(metadata)).length<1024?{metadata}:{})
  for(const p of old?.photos||[])if(p.key&&!x.photos.includes(p))await db.delete(p.key)
+ if(req.headers.get('Accept')==='application/json')return Response.json({count:x.photos.length,location:'/admin/creations?published='+x.id})
  return new Response(null,{status:303,headers:{Location:'/admin/'+(x.status==='Available'?'available':'creations')+'?published='+x.id}})}
- if(p==='/admin/delete'&&req.method==='POST'){const f=await req.formData();const key='creation:'+String(f.get('id')),item=await db.get(key,'json');await db.delete(key);for(const photo of item?.photos||[])if(photo.key)await db.delete(photo.key);return new Response(null,{status:303,headers:{Location:'/admin/creations'}})}if(p==='/admin/creations'||p==='/admin/available'){let cursor,items=[];do{const page=await db.list({prefix:'creation:',cursor});for(const k of page.keys){const x=k.metadata||await db.get(k.name,'json');if(x&&(p==='/admin/available'?x.status==='Available':x.status!=='Available'))items.push(x)}cursor=page.list_complete?undefined:page.cursor}while(cursor);
+ if(p==='/admin/delete'&&req.method==='POST'){const f=await req.formData();const key='creation:'+String(f.get('id')),item=await db.get(key,'json');await db.delete(key);for(const photo of item?.photos||[])if(photo.key)await db.delete(photo.key);return new Response(null,{status:303,headers:{Location:'/admin/creations'}})}if(p==='/admin/creations'||p==='/admin/available'){let cursor,items=[];do{const page=await db.list({prefix:'creation:',cursor});for(const k of page.keys){const x=k.metadata||await db.get(k.name,'json');if(x)items.push(x)}cursor=page.list_complete?undefined:page.cursor}while(cursor);
  const saved=u.searchParams.get('published')
  if(saved&&!items.some(x=>x.id===saved)){
  const record=await db.get('creation:'+saved,'json')
- if(record&&(record.status==='Available')===(p==='/admin/available'))items.unshift(record)
+ if(record)items.unshift(record)
  }
  items.sort((a,b)=>b.updated-a.updated)
- return html(nav+'<h1>Saved creations ('+items.length+')</h1>'+(items.some(x=>x.id===saved)?'<p>Saved · <a href="/'+(p==='/admin/available'?'available':'creations')+'?piece='+encodeURIComponent(u.searchParams.get('published'))+'">View publication</a></p>':saved?'<p>Publication not yet visible. Refresh to check again.</p>':'')+ (items.length?items.map(x=>'<article>'+ ((x.count||x.photos?.length)?'<img width="90" src="/admin/photo?id='+encodeURIComponent(x.id)+'&i=0">':'')+'<h2>'+esc(x.name||x.type||'GEMIQUE')+'</h2><p>'+esc(x.type)+' · '+esc(x.status)+(x.price?' · €'+esc(x.price):'')+'</p><a href="/admin/edit?id='+encodeURIComponent(x.id)+'">Edit</a> · '+(x.count??x.photos?.length??0)+' photos · <a href="/'+(x.status==='Available'?'available':'creations')+'?piece='+encodeURIComponent(x.id)+'">View publication</a><form method="post" action="/admin/delete" onsubmit="return confirm(&quot;Delete this creation?&quot;)"><input type="hidden" name="id" value="'+esc(x.id)+'"><button>Delete</button></form></article>').join(''):'<p>No saved creations yet.</p>')+'<a href="/admin/add?category='+(p==='/admin/available'?'available':'portfolio')+'">Add creation</a>')}return html(nav+'<h1>Administration · V0.26</h1><p>Welcome, gemique</p>'+(!db?warning:'')+'<section><h2>Management workspace</h2><article><a href="/admin/add?category=portfolio">Add to Our Creations ↗</a></article><article><a href="/admin/add?category=available">Add to Available Exclusives ↗</a></article><article><a href="/admin/creations">Our Creations ↗</a></article><article><a href="/admin/available">Available Exclusives ↗</a></article><article>Private Atelier settings · planned</article><article>Customer enquiries · planned</article><article>Website settings · planned</article></section><form method="post" action="/admin/logout"><button>Sign out</button></form><a href="/">Return to boutique</a>')}
-
+ if(saved&&items.some(x=>x.id===saved)){const fresh=await db.get('creation:'+saved,'json');if(fresh)items=items.map(x=>x.id===saved?fresh:x)}
+ return inventory(items,saved)}
+ return html('<h1>GEMIQUE</h1><p>Administration · V0.27</p><section><a style="display:block;text-decoration:none" href="/admin/creations"><h2>Existing creations ↗</h2><p>Browse categories · Edit · Delete</p></a></section><section><a style="display:block;text-decoration:none" href="/admin/add"><h2>Add new creation ↗</h2><p>Our Creations · Available Exclusives</p></a></section><a href="/">Return to boutique</a><form method="post" action="/admin/logout"><button>Sign out</button></form>')}
 export default{async fetch(req,env){const u=new URL(req.url);if(!(u.pathname==='/admin'||u.pathname.startsWith('/admin/')))return boutique(req,env,u);if(!env.ADMIN_PASSWORD||!env.ADMIN_SESSION_SECRET)return login('Administrator access is awaiting server configuration.');if(u.pathname==='/admin/login'&&req.method==='POST'){const f=await req.formData();if(f.get('username')!=='gemique'||!eq(String(f.get('password')||''),env.ADMIN_PASSWORD))return login('Incorrect username or password.');const token=String(Date.now()+28800000)+'.'+crypto.randomUUID();return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin='+token+'.'+await sign(token,env.ADMIN_SESSION_SECRET)+'; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=28800','Cache-Control':'no-store'}})}if(u.pathname==='/admin/logout'&&req.method==='POST')return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin=; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0'}});const cookie=(req.headers.get('Cookie')||'').match(/(?:^|; )gemique_admin=([^;]+)/)?.[1]||'';const parts=cookie.split('.');if(parts.length!==3||Number(parts[0])<Date.now()||!eq(parts[2],await sign(parts.slice(0,2).join('.'),env.ADMIN_SESSION_SECRET)))return login();try{return await manage(req,env,u)}catch{return html(nav+'<p>Storage error. Check saved creations before retrying.</p>',503)}}};
