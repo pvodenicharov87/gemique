@@ -1,3 +1,4 @@
+import {reviewed} from './reviewed.js'
 // Public pages only. Never accept arbitrary source text or target codes from a request.
 const priority=['en','nl','fr','de','bg','it','es']
 const codeOK=s=>typeof s==='string'&&/^[a-z]{2,3}(?:-[a-zA-Z0-9]{2,8}){0,2}$/.test(s)
@@ -77,7 +78,7 @@ export async function products(items,lang,env,detail){
   x.originalStones=x.stones
   for(const k of terms)x[k]=(x[k]||'').split(' · ').map(t=>word(t)||tr(t)).join(' · ')
   if(detail&&x.description){
-   const manual=x.translations?.[lang]
+   const manual=x.translations?.[lang]||(lang==='bg'&&reviewed.get(x.description.trim().replace(/\s+/g,' ')))
    if(manual)x.description=manual
    else if(env.GOOGLE_TRANSLATE_KEY){x.description=(await convert([x.description]))(x.description);x.machine=true}
    else x.untranslated=true
@@ -138,13 +139,6 @@ function selectLanguage(list,lang){
  dialog.querySelector('button').onclick=()=>dialog.close()
  dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
  const url=new URL(location.href)
- function destination(c){
-  const next=new URL(url)
-  next.pathname=(c==='bg'?'/bg':'')+url.pathname.replace(/^\/bg\//,'/')
-  if(c==='bg')next.searchParams.delete('lang')
-  else next.searchParams.set('lang',c)
-  return next.href
- }
  for(const [code,name] of list){
   const link=document.createElement('a')
   let native=name
@@ -152,7 +146,11 @@ function selectLanguage(list,lang){
   link.textContent=native
   link.hreflang=code
   link.lang=code
-  link.href=destination(code)
+  const next=new URL(url)
+  next.pathname=(code==='bg'?'/bg':'')+url.pathname.replace(/^\/bg\//,'/')
+  if(code==='bg')next.searchParams.delete('lang')
+  else next.searchParams.set('lang',code)
+  link.href=next.href
   link.dataset.search=[native,name,code].join(' ').toLowerCase()
   if(code===lang)link.setAttribute('aria-current','true')
   link.onclick=()=>{try{localStorage.setItem('gemique.lang',code)}catch{}}
