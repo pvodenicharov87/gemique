@@ -1,3 +1,4 @@
+import {core,prefix} from './seo.js'
 import {salon,validCategory} from './salon.js'
 import {prepare} from './contact.js'
 import {receive,inbox} from './inbox.js'
@@ -191,6 +192,27 @@ function inspired(x,bg,T){
 }
 // Pre-launch records and their images stay private under the original creation: keys.
 async function boutique(req,env,u){
+ const match=u.pathname.match(/^\/(nl|fr|de|bg|en)(?=\/|$)/)
+ const route=u.pathname.slice(match?.[0].length||0).replace(/\.html$/,'').replace(/^\/index$/,'/')||'/'
+ if(req.method==='HEAD'&&/^\/(?:artist|philosophy|contact|available|creations|atelier)?$/.test(route)){
+  const r=await boutique(new Request(req.url,{headers:req.headers}),env,u)
+  return new Response(null,{status:r.status,headers:r.headers})
+ }
+ if(req.method==='GET'&&/^\/(?:artist|philosophy|contact|available|creations|atelier)?$/.test(route)){
+  const requested=u.searchParams.get('lang')
+  const lang=match?.[1]||(core.includes(requested)?requested:'en')
+  const target=prefix(lang)+route
+  if(target!==u.pathname||core.includes(requested)){
+   u.pathname=target
+   if(core.includes(requested))u.searchParams.delete('lang')
+   return Response.redirect(u.href,301)
+  }
+  if(['nl','fr','de'].includes(lang)){
+   u.pathname=route
+   req=new Request(u.href,req)
+   u.searchParams.set('lang',lang)
+  }
+ }
  const db=env.GEMIQUE_DATA,path=u.pathname,bg=path.startsWith('/bg/'),available=path.includes('/available')
  if(path==='/robots.txt')return new Response('User-agent: *\nDisallow: /admin\nAllow: /\nSitemap: https://gemique.be/sitemap.xml\n',{headers:{'Content-Type':'text/plain; charset=utf-8'}})
  if(path==='/sitemap.xml'){
@@ -209,7 +231,7 @@ async function boutique(req,env,u){
    }
    cursor=batch.list_complete?null:batch.cursor
   }while(cursor)
-  const urls=['','/bg'].flatMap(prefix=>paths.map(p=>'<url><loc>https://gemique.be'+prefix+p+'</loc></url>')).join('\n')
+  const urls=core.map(prefix).flatMap(prefix=>paths.map(p=>'<url><loc>https://gemique.be'+prefix+p+'</loc></url>')).join('\n')
   return new Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls+'\n</urlset>',{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'no-store'}})
  }
  if(path==='/jewel-photo'){
@@ -254,11 +276,12 @@ async function boutique(req,env,u){
  const status=bg?['','Налично','Резервирано','Продадено'][statuses.indexOf(x.status)]:(x.status==='Portfolio'?'':t(x.status))
  return `<div><h2>${esc(x.name||x.type||'GEMIQUE')}</h2><dl>${[x.type,x.stones,x.materials,x.technique].map((v,i)=>v?`<div><dt>${labels[i]}</dt><dd>${esc(v)}</dd></div>`:'').join('')}</dl><p>${esc(status)} ${available&&x.price?'€'+esc(x.price):''}</p></div>`
  }
- let body=state.source.replace(/<footer>[^<]*<\/footer>/,'<footer>GEMIQUE · V0.40</footer>')
+ let body=state.source.replace(/<footer>[^<]*<\/footer>/,'<footer>GEMIQUE · V0.41</footer>')
  if(id){
  body=body.replace(/<div style="text-align:center"><a class="gm-link"[^<]*<\/a><\/div><footer>/,'<footer>')
  const x=items[0]
  if(!x)return new Response('Not found',{status:404})
+ state.piece=x
  if(x.name)body=body.replace(/<title>[^<]*<\/title>/,()=>'<title>'+esc(x.name)+' | GEMIQUE</title>')
  const detail=`<main><section class="piece"><a href="${path}${category?'?category='+category:''}">← ${bg?'Назад':T('Back')}</a>
  ${gallery(x,bg,img,T)}
@@ -319,6 +342,6 @@ async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.sea
  items.sort((a,b)=>b.updated-a.updated)
  if(saved&&items.some(x=>x.id===saved)){const fresh=await db.get('catalog:creation:'+saved,'json');if(fresh)items=items.map(x=>x.id===saved?fresh:x)}
  return inventory(items,saved)}
- return html('<h1>GEMIQUE</h1><p>Administration · V0.40</p><section><a style="display:block;text-decoration:none" href="/admin/creations"><h2>Existing creations ↗</h2><p>Browse categories · Edit · Delete</p></a></section><section><a style="display:block;text-decoration:none" href="/admin/add"><h2>Add new creation ↗</h2><p>Our Creations · Available Exclusives</p></a></section><section><a href="/admin/enquiries"><h2>Customer enquiries ↗</h2></a><p>Contact · Jewellery · Private Atelier</p></section><a href="/">Return to boutique</a><form method="post" action="/admin/logout"><button>Sign out</button></form>')}
+ return html('<h1>GEMIQUE</h1><p>Administration · V0.41</p><section><a style="display:block;text-decoration:none" href="/admin/creations"><h2>Existing creations ↗</h2><p>Browse categories · Edit · Delete</p></a></section><section><a style="display:block;text-decoration:none" href="/admin/add"><h2>Add new creation ↗</h2><p>Our Creations · Available Exclusives</p></a></section><section><a href="/admin/enquiries"><h2>Customer enquiries ↗</h2></a><p>Contact · Jewellery · Private Atelier</p></section><a href="/">Return to boutique</a><form method="post" action="/admin/logout"><button>Sign out</button></form>')}
 export default{async fetch(req,env){const u=new URL(req.url);if(!(u.pathname==='/admin'||u.pathname.startsWith('/admin/')))return boutique(req,env,u);if(!env.ADMIN_PASSWORD||!env.ADMIN_SESSION_SECRET)return login('Administrator access is awaiting server configuration.');if(u.pathname==='/admin/login'&&req.method==='POST'){const f=await req.formData();if(f.get('username')!=='gemique'||!eq(String(f.get('password')||''),env.ADMIN_PASSWORD))return login('Incorrect username or password.');const token=String(Date.now()+28800000)+'.'+crypto.randomUUID();return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin='+token+'.'+await sign(token,env.ADMIN_SESSION_SECRET)+'; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=28800','Cache-Control':'no-store'}})}if(u.pathname==='/admin/logout'&&req.method==='POST')return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin=; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0'}});const cookie=(req.headers.get('Cookie')||'').match(/(?:^|; )gemique_admin=([^;]+)/)?.[1]||'';const parts=cookie.split('.');if(parts.length!==3||Number(parts[0])<Date.now()||!eq(parts[2],await sign(parts.slice(0,2).join('.'),env.ADMIN_SESSION_SECRET)))return login();try{return await manage(req,env,u)}catch{return html(nav+'<p>Storage error. Check saved creations before retrying.</p>',503)}}};
 

@@ -1,3 +1,4 @@
+import {core,prefix,metadata} from './seo.js'
 import {validCategory} from './salon.js'
 import {badge} from './badge.js'
 import {reviewed} from './reviewed.js'
@@ -36,7 +37,7 @@ async function languages(env){
     return [...new Set([...priority,...rows.map(x=>x.language)])].map(c=>[c,rows.find(x=>x.language===c)?.name||c])
    },86400)
  }catch{}
- return [['en','English'],['bg','Bulgarian']]
+ return [['nl','Dutch'],['en','English'],['fr','French'],['de','German'],['bg','Bulgarian']]
 }
 const brands=/(\b(?:GEMIQUE|Galline|Swarovski|TOHO|Miyuki)\b)/ig
 function protectedText(s,name){
@@ -152,8 +153,9 @@ function selectLanguage(list,lang){
   link.hreflang=code
   link.lang=code
   const next=new URL(url)
-  next.pathname=(code==='bg'?'/bg':'')+url.pathname.replace(/^\/bg\//,'/')
-  if(code==='bg')next.searchParams.delete('lang')
+  const primary=['nl','fr','de','bg','en'].includes(code)
+  next.pathname=(primary&&code!=='en'?'/'+code:'')+url.pathname.replace(/^\/(bg|nl|fr|de)\//,'/')
+  if(primary)next.searchParams.delete('lang')
   else next.searchParams.set('lang',code)
   link.href=next.href
   link.dataset.search=[native,name,code].join(' ').toLowerCase()
@@ -164,20 +166,23 @@ function selectLanguage(list,lang){
  box.oninput=()=>{for(const a of options.children)a.hidden=!a.dataset.search.includes(box.value.trim().toLowerCase())}
 }
 function detect(codes){
- const u=new URL(location.href)
- if(u.pathname.startsWith('/bg/')||u.searchParams.has('lang'))return
- let saved
- try{saved=localStorage.getItem('gemique.lang')}catch{}
- const prefs=[saved,...navigator.languages].filter(Boolean)
- for(const p of prefs){
-  const key=p.toLowerCase(),base=key.split('-')[0]
-  const c=codes.find(x=>x.toLowerCase()===key)||codes.find(x=>x===base)||codes.find(x=>x.startsWith(base+'-'))
-  if(!c)continue
-  if(c==='bg')u.pathname='/bg'+u.pathname
-  else if(c!=='en')u.searchParams.set('lang',c)
-  if(c!=='en')location.replace(u.href)
-  return
- }
+ document.addEventListener('DOMContentLoaded',()=>{
+  try{
+   if(location.pathname!=='/'||new URL(location.href).searchParams.has('lang')||sessionStorage.getItem('gmSeen'))return
+   const saved=localStorage.getItem('gemique.lang')
+   const code=[saved,...navigator.languages].filter(Boolean).map(p=>codes.find(c=>c.toLowerCase()===p.toLowerCase())||codes.find(c=>c===p.toLowerCase().split('-')[0])).find(Boolean)
+   if(!code||code==='en')return
+   const link=Array.from(document.querySelectorAll('#locales a')).find(a=>a.hreflang===code)
+   if(!link)return
+   const bar=document.createElement('div'),go=link.cloneNode(true),stay=document.createElement('button')
+   bar.style.cssText='display:flex;justify-content:center;align-items:center;gap:20px;padding:12px;background:#1a1220;color:#efe2ff;font:15px Georgia'
+   go.textContent+=' →';go.style.color='inherit';go.onclick=link.onclick
+   stay.type='button';stay.textContent='English ×';stay.style.cssText='background:none;border:none;color:white;cursor:pointer;padding:10px'
+   stay.onclick=()=>{localStorage.setItem('gemique.lang','en');bar.remove()}
+   bar.append(go,stay);document.querySelector('header').after(bar)
+   sessionStorage.setItem('gmSeen','1')
+  }catch{}
+ })
 }
 export function finish(body,state,u,res,machine){
  const {lang,list,t}=state
@@ -185,31 +190,35 @@ export function finish(body,state,u,res,machine){
  const route=u.pathname.replace(/^\/bg\//,'/').replace(/\.html$/,'').replace(/\/index$/,'/')
  const id=u.searchParams.get('piece')
  const category=!id&&route.endsWith('/creations')&&validCategory(u.searchParams.get('category'))
- const canonical=c=>'https://gemique.be'+(c==='bg'?'/bg':'')+route+(id?'?piece='+encodeURIComponent(id):category?'?category='+category:'')+(['en','bg'].includes(c)?'':(id||category?'&':'?')+'lang='+c)
- const links=list.slice(0,7).map(([c])=>'<link rel="alternate" hreflang="'+c+'" href="'+escape(canonical(c))+'">').join('')
- const head=(machine&&!bg?'<link rel="alternate machine-translated-from" hreflang="en" href="'+escape(canonical('en'))+'">':'')+'<script>('+detect+')('+safeJSON(list.map(x=>x[0]))+')</script><link rel="canonical" href="'+escape(canonical(lang))+'">'+links+'<link rel="alternate" hreflang="x-default" href="'+escape(canonical('en'))+'">'
+ const canonical=c=>'https://gemique.be'+prefix(c)+route+(id?'?piece='+encodeURIComponent(id):category?'?category='+category:'')+(core.includes(c)?'':(id||category?'&':'?')+'lang='+c)
+ const links=core.map(c=>'<link rel="alternate" hreflang="'+(c==='nl'?'nl-BE':c)+'" href="'+escape(canonical(c))+'">').join('')
+ const head='<script>('+detect+')('+safeJSON(list.map(x=>x[0]))+')</script><link rel="canonical" href="'+escape(canonical(lang))+'">'+links+'<link rel="alternate" hreflang="x-default" href="'+escape(canonical('en'))+'">'
+ body=metadata(body,lang,route,state.piece,escape)
  const css='<style>#locale-open,#locales button{border:0;background:none;color:#eee0fc;letter-spacing:1px;cursor:pointer;min-height:44px;padding:4px;font:13px Arial}#locales{width:min(360px,86vw);padding:0;background:#110e16;color:#f4edf9;border:1px solid #55435d;border-radius:12px;max-height:85dvh}#locales::backdrop{background:#050308bb}#locales article{padding:18px}#locales button{float:right;font-size:23px;width:44px}#locales h2{font:23px Georgia;margin:9px 0 18px}#locales input{font:16px Arial;color:white;background:#211927;border:1px solid #594461;padding:12px;width:100%;box-sizing:border-box}#locales section{display:block;overflow:auto;max-height:51dvh;padding:0;margin:8px 0 0;min-height:0}#locales a:not([hidden]){display:block;text-align:start;padding:13px;font:16px Georgia;color:#eee4f3;text-decoration:none}#locales a:hover,#locales a[aria-current]{background:#35273e}#locales a:nth-child(7){border-bottom:1px solid #61486d}#slides{direction:ltr}html[lang] nav a{white-space:normal;overflow-wrap:anywhere}</style>'
  const menu='<div class="languages"><button type="button" id="locale-open" aria-haspopup="dialog" aria-label="'+escape(bg?'Език':t('All languages'))+'">◎ '+lang.toUpperCase()+' ▾</button></div>'
  const dialog='<dialog id="locales"><article><button type="button" aria-label="Close">×</button><h2>'+escape(bg?'Всички езици':t('All languages'))+'</h2><input type="search" aria-label="Language" placeholder="'+escape(bg?'Търсене на език':t('Search languages'))+'"><section></section></article></dialog><script>('+selectLanguage+')('+safeJSON(list)+','+safeJSON(lang)+')</script>'
  body=body.replace(/<html lang="[^"]+"/,'<html lang="'+(machine&&!bg?lang+'-x-mtfrom-en':lang)+'" dir="'+(rtl?'rtl':'ltr')+'"')
  .replace(/<div class="languages"[^>]*>.*?<\/div>/,()=>menu)
  .replace('<head>',()=>'<head>'+head).replace('</head>',()=>css+'</head>')
- if(!bg)body=body.replace(/<a\b([^>]*?)href="([/?][^"]*)"/g,(all,pre,href)=>{
+ body=body.replace(/<a\b([^>]*?)href="([/?][^"]*)"/g,(all,pre,href)=>{
   if(href.startsWith('/admin')||href.startsWith('//'))return all
-  return '<a'+pre+'href="'+href+(href.includes('?')?'&amp;':'?')+'lang='+lang+'"'
+  if(href.startsWith('/'))href=prefix(lang)+href.replace(/^\/(bg|nl|de|fr)\//,'/').replace(/\.html(?=[?#]|$)/,'')
+  if(!core.includes(lang))href+=(href.includes('?')?'&amp;':'?')+'lang='+lang
+  return '<a'+pre+'href="'+href+'"'
  })
  const unavailable=(!bg&&u.searchParams.get('lang')&&lang==='en'&&u.searchParams.get('lang')!=='en')
  if(unavailable)body=body.replace('</header>','</header><p role="status" style="text-align:center;padding:12px">Translation unavailable. Showing English.</p>')
  const credit=machine?'<div style="text-align:center;padding:16px">'+badge+'</div>':''
  body=body.replace('</body>',()=>credit+dialog+'</body>')
  const headers=new Headers(res.headers)
- if((bg||lang==='en')&&!unavailable&&!u.searchParams.has('inspiration')&&(!id||/\/(creations|available)$/.test(route))){
+ if(core.includes(lang)&&!unavailable&&!u.searchParams.has('inspiration')&&(!id||/\/(creations|available)$/.test(route))){
   body=body.replace(/<meta[^>]+name=["']robots["'][^>]*>/gi,'')
   headers.delete('X-Robots-Tag')
  }
  for(const h of ['content-length','content-encoding','etag','last-modified'])headers.delete(h)
  headers.set('Cache-Control','no-store')
  headers.set('Content-Language',lang)
- return new Response(body,{headers})
+ if(!core.includes(lang)||unavailable)headers.set('X-Robots-Tag','noindex,follow')
+ return new Response(body,{headers,status:unavailable&&core.includes(u.searchParams.get('lang'))?503:200})
 }
 
