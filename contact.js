@@ -87,6 +87,6 @@ export function prepare(source,path,bg,contact){
    .replace(/if\(step===5\)\{if\(!A.name[\s\S]*?return\}step\+\+;/,'if(step===5)return;step++;')
   }
  }
- return source.replace(/<footer>[^<]*<\/footer>/,'<footer>GEMIQUE · V0.36</footer>')
+ return source.replace(/<footer>[^<]*<\/footer>/,'<footer>GEMIQUE · V0.37</footer>')
 }
 

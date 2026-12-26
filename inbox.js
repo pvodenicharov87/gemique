@@ -33,6 +33,19 @@ export async function receive(req,env,sign){
  for(const [i,p] of photos.entries())await db.put('inquiry-file:'+id+':'+i,p.b,{expirationTtl:ttl})
  const record={name,email,phone,subject,message,language,created:now,product:product?{id:piece,name:product.name||product.type}:null,photos:photos.map(p=>p.type)}
  await db.put('inquiry:'+id,JSON.stringify(record),{expirationTtl:ttl})
+ // Store first. Notification failure must never lose a customer enquiry.
+ let state='Not sent'
+ try{
+  if(env.CONTACT_RECIPIENT&&env.CONTACT_MAIL){
+   await env.CONTACT_MAIL.send({
+    from:'notifications@gemique.be', to:env.CONTACT_RECIPIENT, replyTo:email,
+    subject:'GEMIQUE · '+subjects[subject],
+    text:['New enquiry · GEMIQUE',subjects[subject],product?.name||'',name,email,phone,language,'',message,'','Reference photos: '+photos.length,'https://gemique.be/admin/enquiries?id='+id].join('\n')
+   })
+   state='Accepted by email service'
+  }
+ }catch{console.warn('Contact notification failed')}
+ try{await db.put('notice:'+id,state,{expirationTtl:ttl})}catch{}
  return reply(201)
  }catch{return reply(503)}
 }
@@ -49,7 +62,7 @@ export async function inbox(db,u,html,esc,nav){
    const file=await db.get('inquiry-file:'+id+':'+i,'arrayBuffer')
    return file?new Response(file,{headers:{'Content-Type':r.photos[i],'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox"}}):html('Not found',404)
   }
-  return html(nav+`<section style="overflow-wrap:anywhere"><h2>${subjects[r.subject]}</h2><p>${new Date(r.created).toLocaleString('en-GB',{timeZone:'Europe/Brussels'})} · ${esc(r.language)}</p><h3>${esc(r.name)}</h3><a href="mailto:${encodeURIComponent(r.email).replace('%40','@')}">${esc(r.email)}</a><p>${esc(r.phone)}</p>${r.product?'<strong>'+esc(r.product.name)+' · '+esc(r.product.id)+'</strong>':''}<p style="white-space:pre-wrap">${esc(r.message)}</p>${r.photos.map((_,i)=>'<a href="?id='+id+'&amp;photo='+i+'"><img style="max-width:100%" src="?id='+id+'&amp;photo='+i+'" alt="Reference '+(i+1)+'"></a>').join('')}</section>`)
+  return html(nav+`<section style="overflow-wrap:anywhere"><h2>${subjects[r.subject]}</h2><p>${new Date(r.created).toLocaleString('en-GB',{timeZone:'Europe/Brussels'})} · ${esc(r.language)}</p><p>Email: ${esc(await db.get("notice:"+id)||"No status")}</p><h3>${esc(r.name)}</h3><a href="mailto:${encodeURIComponent(r.email).replace('%40','@')}">${esc(r.email)}</a><p>${esc(r.phone)}</p>${r.product?'<strong>'+esc(r.product.name)+' · '+esc(r.product.id)+'</strong>':''}<p style="white-space:pre-wrap">${esc(r.message)}</p>${r.photos.map((_,i)=>'<a href="?id='+id+'&amp;photo='+i+'"><img style="max-width:100%" src="?id='+id+'&amp;photo='+i+'" alt="Reference '+(i+1)+'"></a>').join('')}</section>`)
  }
  const page=await db.list({prefix:root,limit:20,cursor:u.searchParams.get('cursor')||undefined})
  const rows=await Promise.all(page.keys.map(async k=>{

@@ -11,5 +11,13 @@
     {
       "binding": "GEMIQUE_DATA"
     }
+  ],
+  "send_email": [
+    {
+      "name": "CONTACT_MAIL",
+      "allowed_sender_addresses": [
+        "notifications@gemique.be"
+      ]
+    }
   ]
 }
