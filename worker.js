@@ -1,4 +1,4 @@
-const enc=new TextEncoder();const html=(body,status=200,headers={})=>new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GEMIQUE · Administration</title><style>body{background:#100d13;color:#e5dce9;font:16px Georgia,serif;margin:0;padding:32px 18px}main{max-width:760px;margin:6vh auto}h1{letter-spacing:.13em;color:#e2dce6}small,p{color:#c3a9dc}form,section{border:1px solid #55435d;padding:24px;margin:20px 0}label{display:block;margin:16px 0}input,select,textarea{display:block;width:100%;box-sizing:border-box;padding:12px;background:#19121f;color:white;border:1px solid #705781;margin-top:8px}textarea{min-height:110px}button:disabled{opacity:.45}button,a{color:#e5dce9}button{background:#392644;border:1px solid #a68bb8;padding:12px 20px;cursor:pointer}article{border-bottom:1px solid #55435d;padding:16px 0}</style><main><small>GEMIQUE · PRIVATE ADMINISTRATION</small>'+body+'</main></html>',{status,headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow',...headers}});async function sign(value,key){const k=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(value))),b=>b.toString(16).padStart(2,'0')).join('')}function eq(a,b){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}const login=(msg='')=>html('<h1>GEMIQUE</h1><p>Administrator access · V0.27</p><form method="post" action="/admin/login"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button><p>'+msg+'</p></form><a href="/">Return to boutique</a>');
+const enc=new TextEncoder();const html=(body,status=200,headers={})=>new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GEMIQUE · Administration</title><style>body{background:#100d13;color:#e5dce9;font:16px Georgia,serif;margin:0;padding:32px 18px}main{max-width:760px;margin:6vh auto}h1{letter-spacing:.13em;color:#e2dce6}small,p{color:#c3a9dc}form,section{border:1px solid #55435d;padding:24px;margin:20px 0}label{display:block;margin:16px 0}input,select,textarea{display:block;width:100%;box-sizing:border-box;padding:12px;background:#19121f;color:white;border:1px solid #705781;margin-top:8px}textarea{min-height:110px}button:disabled{opacity:.45}button,a{color:#e5dce9}button{background:#392644;border:1px solid #a68bb8;padding:12px 20px;cursor:pointer}article{border-bottom:1px solid #55435d;padding:16px 0}</style><main><small>GEMIQUE · PRIVATE ADMINISTRATION</small>'+body+'</main></html>',{status,headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow',...headers}});async function sign(value,key){const k=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(value))),b=>b.toString(16).padStart(2,'0')).join('')}function eq(a,b){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}const login=(msg='')=>html('<h1>GEMIQUE</h1><p>Administrator access · V0.28</p><form method="post" action="/admin/login"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button><p>'+msg+'</p></form><a href="/">Return to boutique</a>');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const types=['Necklace','Bracelet','Earrings','Ring','Brooch','Pendant','Jewellery set','Other'],statuses=['Portfolio','Available','Reserved','Sold'];
 const fields=[['name','Creation name'],['stones','Gemstones'],['materials','Materials'],['technique','Technique'],['price','Price (EUR)'],['description','Description (EN)']];
@@ -37,7 +37,7 @@ function inventory(items,saved){
  }).join('')+'</section>'
  }).join(''))
 }
-function previews(){
+const photoScript=String.raw`(function previews(){
  const el=id=>document.getElementById(id),main=el('mainPhoto'),more=el('extraPhotos'),form=main.form,save=el('publish'),note=el('photoNote')
  const original=Array.from(el('stored').querySelectorAll('img'),(im,i)=>({src:im.src,old:i}))
  const pics=[...original]
@@ -45,7 +45,7 @@ function previews(){
  function lock(value){
  busy=value
  for(const button of form.querySelectorAll('button'))button.disabled=value
- main.disabled=value;more.disabled=value||!pics.length||pics.length>=8
+ main.disabled=value;more.disabled=value||pics.length>=8
  save.disabled=value||form.dataset.ready!=='true'
  }
  function render(){
@@ -61,7 +61,7 @@ function previews(){
  action('Remove',()=>{pics.splice(i,1);if(pic.file)URL.revokeObjectURL(pic.src)})
  el(i?'extras':'primary').append(box)
  })
- note.textContent=pics.length?pics.length+' / 8 photos · Main photo appears first.':'No photo yet. Choose a main photo first.'
+ note.textContent=pics.length?pics.length+' / 8 photos · Main photo appears first.':'No photo yet. The first photo becomes the main photo.'
  el('mainLabel').textContent=pics.length?'Replace main photo':'Add main photo'
  lock(false)
  }
@@ -100,7 +100,7 @@ function previews(){
  form.onsubmit=async e=>{
  e.preventDefault()
  if(busy||(!pics.length&&!confirm('Publish without a photo?')))return
- const data=new FormData(form)
+ const data=new FormData(form);data.delete('mainUpload');data.delete('extraUploads')
  data.set('expected',String(pics.length))
  original.forEach((pic,i)=>{if(!pics.includes(pic))data.append('remove',String(i))})
  let n=0
@@ -118,26 +118,29 @@ function previews(){
  }
  window.onpageshow=()=>{render();save.textContent='Save & publish'}
  render()
-}
+})()`
 function editor(x={},ready=false,category='Portfolio'){
  const select=(key,label,values,current)=>`<label>${label}<select name="${key}">${values.map(v=>`<option value="${esc(v)}" ${current===v?'selected':''}>${esc(v||'—')}</option>`).join('')}</select></label>`
  return html(nav+`<h1>${x.id?'Edit':'Add'} creation</h1>${ready?'':warning}
  <style>#preview,.existing{display:flex;flex-wrap:wrap;gap:16px}input[type=radio],input[type=checkbox]{display:inline;width:auto}fieldset{margin:12px 0;min-width:0;border:1px solid #55435d}</style>
  <form data-ready="${ready}" method="post" action="/admin/save" enctype="multipart/form-data">
  <input type="hidden" name="id" value="${esc(x.id)}">
- ${select('status','Publication status',statuses,x.status||category)}
- <p>Available → Available Exclusives. Portfolio, Reserved and Sold → Our Creations.</p>
+ <fieldset><legend>Publish to</legend>
+ <label><input type="radio" name="destination" value="portfolio" ${(x.status||category)!=='Available'?'checked':''}> Some of Our Creations · Portfolio</label>
+ <div class="portfolioOnly">${select('status','Portfolio status',['Portfolio','Reserved','Sold'],x.status||'Portfolio')}</div>
+ <label><input type="radio" name="destination" value="available" ${(x.status||category)==='Available'?'checked':''}> Available Exclusives · For sale</label>
+ <div class="saleOnly"><label>Price (EUR, optional)<input type="number" min="0" step="0.01" name="price" value="${esc(x.price)}"></label><small>Buy button · Online payments coming later</small></div>
+ </fieldset><style>fieldset:has([value="portfolio"]:checked) .saleOnly,fieldset:has([value="available"]:checked) .portfolioOnly{display:none}label:has(input[type=radio]:checked){color:#ebc4ff;font-weight:bold}</style>
  <label>Creation name<input name="name" value="${esc(x.name)}"></label>
  ${select('type','Jewellery', ['',...types],x.type)}
  ${fields.slice(1,4).map(([k,l])=>picker(k,l,x[k])).join('')}
- <label>Price (EUR, optional)<input type="number" min="0" step="0.01" name="price" value="${esc(x.price)}"></label>
  <label>Description (EN)<textarea name="description">${esc(x.description)}</textarea></label>
  <fieldset><legend>1 · Main photo</legend>
 <style>#primary img,#extras img{display:block;width:100%;height:145px;object-fit:contain;margin:8px 0}#primary img{height:240px}#extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}#extras button,#primary button{padding:9px;margin:3px}input:disabled{opacity:.55}summary{font-size:18px}</style>
 <div id="stored" hidden>${(x.photos||[]).map((_,i)=>`<img src="/admin/photo?id=${x.id}&i=${i}&v=${x.updated}">`).join("")}</div>
-<div id="primary"></div><label><span id="mainLabel">Add main photo</span><input id="mainPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label></fieldset>
-<fieldset><legend>2 · Additional photos</legend><div id="extras"></div><label>Add more photos<input id="extraPhotos" type="file" multiple accept="image/jpeg,image/png,image/webp" disabled></label></fieldset>
-<p id="photoNote" role="status"></p><button id="publish" disabled>Save &amp; publish</button></form><script>(${previews})()</script>`)
+<div id="primary"></div><label><span id="mainLabel">Add main photo</span><input id="mainPhoto" name="mainUpload" type="file" accept="image/jpeg,image/png,image/webp"></label></fieldset>
+<fieldset><legend>2 · Additional photos</legend><div id="extras"></div><label>Add more photos<input id="extraPhotos" name="extraUploads" type="file" multiple accept="image/jpeg,image/png,image/webp"></label></fieldset>
+<p id="photoNote" role="status"></p><button id="publish" ${ready?'':'disabled'}>Save &amp; publish</button></form><script>${photoScript}</script>`)
 }
 async function photoResponse(db,photo){
  if(!photo)return new Response('Not found',{status:404})
@@ -169,13 +172,13 @@ async function boutique(req,env,u){
  const status=bg?['','Налично','Резервирано','Продадено'][statuses.indexOf(x.status)]:(x.status==='Portfolio'?'':x.status)
  return `<div><h2>${esc(x.name||x.type||'GEMIQUE')}</h2><dl>${[x.type,x.stones,x.materials,x.technique].map((v,i)=>v?`<div><dt>${labels[i]}</dt><dd>${esc(v)}</dd></div>`:'').join('')}</dl><p>${esc(status)} ${available&&x.price?'€'+esc(x.price):''}</p></div>`
  }
- let body=(await res.text()).replace(/<footer>[^<]*<\/footer>/,()=>'<footer>GEMIQUE · V0.27 · '+(bg?'Публикувани':'Published')+' '+items.length+'</footer>')
+ let body=(await res.text()).replace(/<footer>[^<]*<\/footer>/,()=>'<footer>GEMIQUE · V0.28 · '+(bg?'Публикувани':'Published')+' '+items.length+'</footer>')
  if(id){
  const x=items[0]
  if(!x)return new Response('Not found',{status:404})
  const detail=`<main><section style="max-width:780px;margin:50px auto;padding:24px"><a href="${path}">← ${bg?'Назад':'Back'}</a>
  ${gallery(x,bg,img)}
- ${info(x)}<p style="white-space:pre-wrap">${esc(x.description)}</p></section></main>`
+ ${info(x)}${available?'<button disabled style="padding:14px 40px;background:#d9c6e7;border:0;color:#201427;font-size:17px">'+(bg?'Купи':'Buy')+'</button><p>'+(bg?'Онлайн плащането все още не е активно.':'Online payments are not yet available.')+'</p>':''}<p style="white-space:pre-wrap">${esc(x.description)}</p></section></main>`
  body=body.replace(/<main>[\s\S]*?<\/main>/,()=>detail)
  }else{
  const cards=items.sort((a,b)=>b.updated-a.updated).map(x=>`<a class="collection-entry" data-type="${x.type==='Jewellery set'?'set':esc(x.type.toLowerCase()||'other')}" href="?piece=${x.id}">${(x.count||x.photos?.length)?`<img src="${img(x,0)}" alt="${esc(x.name)}">`:'<div></div>'}${info(x)}</a>`).join('')
@@ -186,18 +189,23 @@ async function boutique(req,env,u){
  headers.set('Cache-Control','no-store')
  return new Response(body,{headers})
 }
-async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.searchParams.get('id');if(p==='/admin/add')return editor({},!!db,u.searchParams.get('category')==='available'?'Available':'Portfolio');if(!db)return html(nav+'<h1>Creation management</h1>'+warning);if(p==='/admin/edit'){const x=await db.get('creation:'+id,'json');return x?editor(x,true):html('Not found',404)}if(p==='/admin/photo'){const x=await db.get('creation:'+id,'json'),photo=x?.photos?.[Number(u.searchParams.get('i'))];return photoResponse(db,photo)}if(p==='/admin/save'&&req.method==='POST'){const f=await req.formData(),oldId=String(f.get('id')||''),old=oldId?await db.get('creation:'+oldId,'json'):null;if(oldId&&!old)return html('Not found',404);const x={id:old?.id||crypto.randomUUID()};for(const [k] of fields)x[k]=String(f.get(k)||'').trim();for(const k of ['stones','materials','technique'])x[k]=[...f.getAll(k+'_choice'),x[k]].filter(Boolean).join(' · ');x.type=String(f.get('type')||'');x.status=String(f.get('status')||'Portfolio')
+async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.searchParams.get('id');if(p==='/admin/add'&&!['portfolio','available'].includes(u.searchParams.get('category')))return html(nav+'<h1>Add new creation</h1><p>Where should it appear?</p><section><a style="display:block" href="/admin/add?category=portfolio"><h2>Some of Our Creations ↗</h2><p>Portfolio · No public price or Buy button</p></a></section><section><a style="display:block" href="/admin/add?category=available"><h2>Available Exclusives ↗</h2><p>For sale · Price in EUR · Buy button (payments coming later)</p></a></section>')
+ if(p==='/admin/add')return editor({},!!db,u.searchParams.get('category')==='available'?'Available':'Portfolio');if(!db)return html(nav+'<h1>Creation management</h1>'+warning);if(p==='/admin/edit'){const x=await db.get('creation:'+id,'json');return x?editor(x,true):html('Not found',404)}if(p==='/admin/photo'){const x=await db.get('creation:'+id,'json'),photo=x?.photos?.[Number(u.searchParams.get('i'))];return photoResponse(db,photo)}if(p==='/admin/save'&&req.method==='POST'){const f=await req.formData(),oldId=String(f.get('id')||''),old=oldId?await db.get('creation:'+oldId,'json'):null;if(oldId&&!old)return html('Not found',404);const x={id:old?.id||crypto.randomUUID()};for(const [k] of fields)x[k]=String(f.get(k)||'').trim();for(const k of ['stones','materials','technique'])x[k]=[...f.getAll(k+'_choice'),x[k]].filter(Boolean).join(' · ');x.type=String(f.get('type')||'');x.status=f.get('destination')==='available'?'Available':String(f.get('status')||'Portfolio')
  if((x.type&&!types.includes(x.type))||!statuses.includes(x.status)||(x.price&&(!Number.isFinite(+x.price)||+x.price<0)))return html(nav+'Invalid selection or price',400)
  const photos=(old?.photos||[]).map((photo,i)=>({photo,ref:'old'+i})).filter((_,i)=>!f.getAll('remove').includes(String(i)))
- const files=f.getAll('photos').filter(file=>file.size)
+ const primary=f.get('mainUpload')
+ const incoming=[primary,...f.getAll('extraUploads')].filter(file=>file?.size)
+ if(primary?.size&&photos.length)photos.shift()
+ const files=[...incoming,...f.getAll('photos').filter(file=>file.size)]
+ if(incoming.length&&files.some(file=>file.size>8388608))return html(nav+'Use photos under 8 MB each.',400)
  if(f.has('expected')&&Number(f.get('expected'))!==files.length+photos.length)return html(nav+'Photo transfer incomplete. Nothing saved. Go back and select photos again.',400)
- if(files.length+photos.length>8||files.some(file=>!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>2097152))return html(nav+'Check photo format, count and size.',400)
+ if(files.length+photos.length>8||files.some(file=>!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>(incoming.length?8388608:2097152)))return html(nav+'Check photo format, count and size.',400)
  for(const [i,file] of files.entries()){
  const key='image:'+crypto.randomUUID()
  const bytes=await file.arrayBuffer()
  if(!bytes.byteLength) return html('Empty image',400)
  await db.put(key,bytes)
- if(req.headers.get('Accept')==='application/json'&&(await db.get(key,'arrayBuffer'))?.byteLength!==bytes.byteLength)throw Error('Image transfer failed')
+ if((await db.get(key,'arrayBuffer'))?.byteLength!==bytes.byteLength)throw Error('Image transfer failed')
  photos.push({ref:'new'+i,photo:{key,type:file.type}})
  }
  const order=f.getAll('sequence')
@@ -206,7 +214,7 @@ async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.sea
  if(order.length!==photos.length||new Set(order).size!==photos.length||order.some(k=>!byRef.has(k)))return html('Invalid photo order',400)
  photos.splice(0,photos.length,...order.map(k=>byRef.get(k)))
  }
- const chosen=photos.findIndex(p=>p.ref===f.get('cover'))
+ const chosen=photos.findIndex(p=>p.ref===(primary?.size?'new0':f.get('cover')))
  if(chosen>0)photos.unshift(...photos.splice(chosen,1))
  x.updated=Date.now()
  const metadata={...x,count:photos.length};delete metadata.description
@@ -224,5 +232,5 @@ async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.sea
  items.sort((a,b)=>b.updated-a.updated)
  if(saved&&items.some(x=>x.id===saved)){const fresh=await db.get('creation:'+saved,'json');if(fresh)items=items.map(x=>x.id===saved?fresh:x)}
  return inventory(items,saved)}
- return html('<h1>GEMIQUE</h1><p>Administration · V0.27</p><section><a style="display:block;text-decoration:none" href="/admin/creations"><h2>Existing creations ↗</h2><p>Browse categories · Edit · Delete</p></a></section><section><a style="display:block;text-decoration:none" href="/admin/add"><h2>Add new creation ↗</h2><p>Our Creations · Available Exclusives</p></a></section><a href="/">Return to boutique</a><form method="post" action="/admin/logout"><button>Sign out</button></form>')}
+ return html('<h1>GEMIQUE</h1><p>Administration · V0.28</p><section><a style="display:block;text-decoration:none" href="/admin/creations"><h2>Existing creations ↗</h2><p>Browse categories · Edit · Delete</p></a></section><section><a style="display:block;text-decoration:none" href="/admin/add"><h2>Add new creation ↗</h2><p>Our Creations · Available Exclusives</p></a></section><a href="/">Return to boutique</a><form method="post" action="/admin/logout"><button>Sign out</button></form>')}
 export default{async fetch(req,env){const u=new URL(req.url);if(!(u.pathname==='/admin'||u.pathname.startsWith('/admin/')))return boutique(req,env,u);if(!env.ADMIN_PASSWORD||!env.ADMIN_SESSION_SECRET)return login('Administrator access is awaiting server configuration.');if(u.pathname==='/admin/login'&&req.method==='POST'){const f=await req.formData();if(f.get('username')!=='gemique'||!eq(String(f.get('password')||''),env.ADMIN_PASSWORD))return login('Incorrect username or password.');const token=String(Date.now()+28800000)+'.'+crypto.randomUUID();return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin='+token+'.'+await sign(token,env.ADMIN_SESSION_SECRET)+'; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=28800','Cache-Control':'no-store'}})}if(u.pathname==='/admin/logout'&&req.method==='POST')return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin=; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0'}});const cookie=(req.headers.get('Cookie')||'').match(/(?:^|; )gemique_admin=([^;]+)/)?.[1]||'';const parts=cookie.split('.');if(parts.length!==3||Number(parts[0])<Date.now()||!eq(parts[2],await sign(parts.slice(0,2).join('.'),env.ADMIN_SESSION_SECRET)))return login();try{return await manage(req,env,u)}catch{return html(nav+'<p>Storage error. Check saved creations before retrying.</p>',503)}}};
