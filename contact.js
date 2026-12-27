@@ -89,11 +89,12 @@ export function prepare(source,path,bg,contact){
    source=source.replace(' (local preview)','').replace(' (локален преглед)','').replace(/<p class="atelier-note">.*?<\/p>/,'<p class="atelier-note">'+l('Each creation is unique. Up to 4 photos (JPEG, PNG or WebP), 12 MB total.','Всяко творение е уникално. До 4 снимки (JPEG, PNG или WebP), общо до 12 MB.')+'</p>')
    .replace('</main>',()=>'</main><template id="gm-atelier">'+form(bg,true)+'</template>'+client)
    .replace('function render(){','function render(){next.hidden=step===5;next.style.display=step===5?"none":"";')
-   .replace("field(L.name,'name');field(L.email,'email');field(L.phone,'phone')",`const form=q('#gm-atelier').content.firstElementChild.cloneNode(true);c.append(form);for(const k of ['name','email','phone','address']){form.elements[k].value=A[k]||'';form.elements[k].oninput=e=>A[k]=e.target.value}form.atelierData=()=>({files,text:Array.from(dl.children).slice(0,-1).map(d=>d.firstChild.textContent+': '+d.lastChild.textContent).join('\\n\\n')})`)
+   .replace("field(L.name,'name');field(L.email,'email');field(L.phone,'phone')",`const form=q('#gm-atelier').content.firstElementChild.cloneNode(true);c.append(form);for(const k of ['name','email','phone','address']){form.elements[k].value=A[k]||'';form.elements[k].oninput=e=>A[k]=e.target.value}form.atelierData=()=>({files,text:Array.from(dl.children).slice(0,-1).map((d,i)=>i===1?preferenceText():d.firstChild.textContent+': '+d.lastChild.textContent).join('\\n\\n')})`)
    .replace(/if\(step===5\)\{if\(!A.name[\s\S]*?return\}step\+\+;/,'if(step===5)return;step++;')
    source=journey(source)
   }
  }
  return source.replace(/<footer>[^<]*<\/footer>/,'<footer>GEMIQUE · V0.39</footer>')
 }
+
 

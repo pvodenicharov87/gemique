@@ -50,6 +50,13 @@ const byColour=1.5
 const path=()=>A.mode===0?[0,1,byColour,2,3,4]:[0,1,2,3,4]
 const variants=()=>A.colors.flatMap(color=>map[color].map(stone=>color*100+stone))
 const stoneName=i=>A.mode===0?L.stones[i%100]+' · '+L.colors[Math.floor(i/100)]:L.stones[i]
+function preferenceText(){
+ const mode=L.modes[A.mode]
+ if(A.mode===2)return mode
+ const first=A.mode===0?mode+' – '+A.colors.map(i=>L.colors[i]).join(', '):mode
+ const stones=A.stones.map(i=>A.mode===0?L.stones[i%100]+' ('+L.colors[Math.floor(i/100)]+')':L.stones[i])
+ return first+'\n\n'+L.selectedStones+': '+stones.join(', ')
+}
 let busy=false
 function motion(node,frames,ms){
  if(reduced.matches||!node.animate)return Promise.resolve()
@@ -152,6 +159,7 @@ export function journey(source){
  .replace(/const L=(\{.*?\}),palette=/,(_,raw)=>{
   const data=JSON.parse(raw);data.titles.splice(1,1);delete data.styles
   const bg=data.colors[0]==='Черен'
+  data.selectedStones=bg?'Избрани камъни':'Selected gemstones'
   data.suggest=bg?'Камъни в избраните цветове':'Gemstones in your chosen colours'
   data.pick=bg?'Изберете един или няколко камъка.':'Choose one or more gemstones.'
   return 'const L='+JSON.stringify(data)+',palette='
