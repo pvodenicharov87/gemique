@@ -2,7 +2,7 @@ const copy={
 nl:[
 'Een juweel op maat, met de hand gemaakt in België',
 'Juwelen op maat beginnen met jouw idee. Kies een vorm, kleur of steen en vertel Galline wat het juweel voor jou betekent.',
-'Hoe gaat het in zijn werk?', 'Doorloop de vijf stappen en stuur je idee door. Galline bespreekt de details met je voor het ontwerp wordt vastgelegd.',
+'Hoe gaat het in zijn werk?', 'Doorloop de stappen en stuur je idee door. Galline bespreekt de details met je voor het ontwerp wordt vastgelegd.',
 'Welke stenen en materialen zijn mogelijk?', 'Je kunt een voorkeur voor een edelsteen, kleur of materiaal aangeven. Galline bekijkt welke combinatie en techniek bij het ontwerp passen.',
 'Hoelang duurt het?', 'De uitvoering en de beschikbaarheid van de materialen bepalen de termijn. Die spreken we per juweel met je af.',
 'Wat kost het om een juweel op maat te laten maken?', 'Er is geen vaste prijs. Galline maakt een persoonlijke prijsopgave op basis van de gekozen stenen, de materialen en het handwerk.',
@@ -12,7 +12,7 @@ nl:[
 en:[
 'Bespoke jewellery, handmade in Belgium',
 'Start with a shape, a colour or a stone. Tell Galline what you want your piece to mean to you.',
-'How does it work?', 'Follow the five steps and send your idea. Galline will discuss the details with you before finalising the design.',
+'How does it work?', 'Follow the steps and send your idea. Galline will discuss the details with you before finalising the design.',
 'Which gemstones and materials can I choose?', 'Share your preferences for stones, colours and materials. Galline will explore which combinations and techniques suit your design.',
 'How long will it take?', 'Timing depends on the work involved and the availability of materials. We agree on a timeframe for each piece with you.',
 'How much does a bespoke piece cost?', 'There is no fixed price. Galline prepares an individual quote based on the stones, materials and handwork involved.',
@@ -22,7 +22,7 @@ en:[
 fr:[
 'Un bijou sur mesure, façonné à la main en Belgique',
 'Une forme, une couleur, une pierre… Racontez à Galline ce que ce bijou représente pour vous.',
-'Comment procéder ?', 'Suivez les cinq étapes et envoyez votre idée. Galline en discutera avec vous avant de finaliser le dessin.',
+'Comment procéder ?', 'Suivez les étapes et envoyez votre idée. Galline en discutera avec vous avant de finaliser le dessin.',
 'Quelles pierres et matières choisir ?', 'Indiquez vos préférences de pierres, de couleurs et de matières. Galline étudiera les associations et les techniques adaptées à votre projet.',
 'Quel délai prévoir ?', 'Le délai dépend du travail à réaliser et de la disponibilité des matières. Il est convenu avec vous pour chaque bijou.',
 'Combien coûte un bijou sur mesure ?', 'Il n’y a pas de tarif fixe. Galline établit un devis personnalisé selon les pierres, les matières et le travail à la main nécessaire.',
@@ -32,7 +32,7 @@ fr:[
 de:[
 'Schmuck nach Maß, in Belgien von Hand gefertigt',
 'Eine Form, eine Farbe oder ein Stein kann der Anfang sein. Erzählen Sie Galline, was das Schmuckstück für Sie bedeuten soll.',
-'Wie läuft die Anfrage ab?', 'Folgen Sie den fünf Schritten und senden Sie Ihre Idee. Galline bespricht die Einzelheiten mit Ihnen, bevor der Entwurf feststeht.',
+'Wie läuft die Anfrage ab?', 'Folgen Sie den Schritten und senden Sie Ihre Idee. Galline bespricht die Einzelheiten mit Ihnen, bevor der Entwurf feststeht.',
 'Welche Steine und Materialien kommen infrage?', 'Nennen Sie Ihre Lieblingssteine, Farben und Materialien. Galline prüft, welche Kombinationen und Techniken zum Entwurf passen.',
 'Wie lange dauert die Fertigung?', 'Der Zeitaufwand und die Verfügbarkeit der Materialien bestimmen die Dauer. Den Zeitrahmen vereinbaren wir individuell mit Ihnen.',
 'Was kostet eine Maßanfertigung?', 'Es gibt keinen Festpreis. Galline erstellt ein individuelles Angebot je nach Steinen, Materialien und handwerklichem Aufwand.',
@@ -42,7 +42,7 @@ de:[
 bg:[
 'Бижу по поръчка, изработено на ръка в Белгия',
 'Започнете с форма, цвят или камък. Разкажете на Galline какво искате да изразите с бижуто си.',
-'Как протича поръчката?', 'Преминете през петте стъпки и изпратете идеята си. Galline ще обсъди с вас детайлите, преди да уточните окончателния дизайн.',
+'Как протича поръчката?', 'Преминете през стъпките и изпратете идеята си. Galline ще обсъди с вас детайлите, преди да уточните окончателния дизайн.',
 'Какви камъни и материали мога да избера?', 'Посочете предпочитаните камъни, цветове и материали. Galline ще прецени кои съчетания и техники са подходящи за вашия дизайн.',
 'Колко време отнема изработката?', 'Срокът зависи от сложността на изработката и наличността на материалите. Уточняваме го с вас за всяко бижу поотделно.',
 'Колко струва бижу по поръчка?', 'Няма фиксирана цена. Galline подготвя индивидуална оферта според избраните камъни, материалите и необходимия ръчен труд.',

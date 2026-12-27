@@ -46,6 +46,10 @@ const icons=[
 ]
 const gems=['#111016','#dde0f0','#78419a','#ecb5c6','#7bc5d4','#1d825d','#8f1936','#eba936','#495969','#b54f82','#71bfb1','#cd1642','#887597']
 const map=[[0],[1,8],[2,9,10],[3,9],[4,8,10],[5,9,10],[6,11],[7],[8,1]]
+const byColour=1.5
+const path=()=>A.mode===0?[0,1,byColour,2,3,4]:[0,1,2,3,4]
+const variants=()=>A.colors.flatMap(color=>map[color].map(stone=>color*100+stone))
+const stoneName=i=>A.mode===0?L.stones[i%100]+' · '+L.colors[Math.floor(i/100)]:L.stones[i]
 let busy=false
 function motion(node,frames,ms){
  if(reduced.matches||!node.animate)return Promise.resolve()
@@ -96,36 +100,39 @@ function choices(labels,key,multi=false,indices=null){
   b.setAttribute('aria-pressed',String(multi?A[key].includes(i):A[key]===i))
   if(key==='type')b.innerHTML='<svg aria-hidden="true" viewBox="0 0 64 54" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none">'+icons[i]+'</svg>'
   else if(key==='mode'){const icon=el('span',['◉','◇','✧'][i],b);icon.setAttribute('aria-hidden','true');icon.style.fontSize='25px'}
-  else{const sw=el('span','',b);sw.className='atelier-swatch';sw.style.setProperty('--stone',(key==='colors'?palette:gems)[i])}
-  el('span',labels[i],b)
+  else{const sw=el('span','',b);sw.className='atelier-swatch';sw.style.setProperty('--stone',step===byColour?palette[Math.floor(i/100)]:(key==='colors'?palette:gems)[i])}
+  el('span',key==='stones'?stoneName(i):labels[i],b)
   b.onclick=()=>{
    if(!multi)return expand(b,box,key,i)
    const position=[...box.children].indexOf(b)
    A[key]=A[key].includes(i)?A[key].filter(j=>j!==i):[...A[key],i]
-   if(key==='colors')A.stones=A.stones.filter(j=>A.colors.some(k=>map[k].includes(j)))
+   if(key==='colors')A.stones=A.stones.filter(j=>variants().includes(j))
    render()
    const active=c.querySelector('.'+key).children[position]
    active.focus({preventScroll:true})
    motion(active,[{transform:'scale(.94)'},{transform:'scale(1.035)'},{transform:'none'}],270)
-   if(key==='colors'&&A.colors.length)motion(c.querySelector('.stones'),[{opacity:.25},{opacity:1}],320)
+
   }
  }
 }
 function render(){
  err.textContent=''
  trail.replaceChildren()
- for(const [to,txt] of [[0,L.types[A.type]],[1,[...A.colors.map(i=>L.colors[i]),...A.stones.map(i=>L.stones[i])].join(' · ')||L.modes[A.mode]]]){
+ const steps=path(),index=steps.indexOf(step)
+ const chips=[[0,L.types[A.type]],[1,A.mode===0?A.colors.map(i=>L.colors[i]).join(' · '):A.mode===1?A.stones.map(stoneName).join(' · '):L.modes[A.mode]]]
+ if(A.mode===0)chips.push([byColour,A.stones.map(stoneName).join(' · ')])
+ for(const [to,txt] of chips){
   if(step>to&&txt){const chip=el('button',txt,trail);chip.type='button';chip.onclick=()=>go(to)}
  }
- q('#atelier-guidance').textContent=guidance[step]
- q('#step-label').textContent=L.step+' '+(step+1)+' '+L.of+' 5'
- title.textContent=L.titles[step]
- progress.innerHTML=Array.from({length:5},(_,i)=>'<span class="'+(i<=step?'active':'')+'"></span>').join('')
+ q('#atelier-guidance').textContent=step===byColour?L.pick:guidance[step]
+ q('#step-label').textContent=L.step+' '+(index+1)+' '+L.of+' '+steps.length
+ title.textContent=step===byColour?L.suggest:L.titles[step]
+ progress.innerHTML=Array.from({length:steps.length},(_,i)=>'<span class="'+(i<=index?'active':'')+'"></span>').join('')
  c.replaceChildren()
  if(inspiration.get('inspiration'))el('p',"Inspired by: "+inspiration.get('inspiration'),c)
  back.disabled=step===0
  next.hidden=step===4||(step===0&&A.type<0)||(step===1&&A.mode<0)
- next.disabled=step===1&&((A.mode===0&&!A.colors.length)||(A.mode===1&&!A.stones.length))
+ next.disabled=step===byColour?!A.stones.length:step===1&&((A.mode===0&&!A.colors.length)||(A.mode===1&&!A.stones.length))
  next.textContent=L.next
  q('.atelier-actions').hidden=step===0&&A.type<0
  if(step===0)choices(L.types,'type')
@@ -133,16 +140,20 @@ function render(){
   choices(L.modes,'mode')
   if(A.mode===0){
    choices(L.colors,'colors',true)
-   if(A.colors.length){el('p',L.suggest,c);choices(L.stones,'stones',true,[...new Set(A.colors.flatMap(i=>map[i]))])}
+
   }
   if(A.mode===1)choices(L.stones,'stones',true)
  }
+ if(step===byColour)choices(L.stones,'stones',true,variants())
  if(step===2){el('p',L.optional,c);field(L.dims[A.type]||L.size,'size')}
 `
 export function journey(source){
  return source.replace('</head>',()=>look+'</head>')
  .replace(/const L=(\{.*?\}),palette=/,(_,raw)=>{
   const data=JSON.parse(raw);data.titles.splice(1,1);delete data.styles
+  const bg=data.colors[0]==='Черен'
+  data.suggest=bg?'Камъни в избраните цветове':'Gemstones in your chosen colours'
+  data.pick=bg?'Изберете един или няколко камъка.':'Choose one or more gemstones.'
   return 'const L='+JSON.stringify(data)+',palette='
  })
  .replace(/const guidance=(\[.*?\]);/,(_,raw)=>{
@@ -151,7 +162,9 @@ export function journey(source){
  .replace('style:-1,','')
  .replace(/function choices\([\s\S]*?if\(step===4\)\{field/,()=>actions+'if(step===3){field')
  .replace('if(step===5){const dl','if(step===4){const dl')
+ .replace('...A.stones.map(i=>L.stones[i])','...A.stones.map(stoneName)')
  .replace('[L.titles[1],L.styles[A.style]],','').replace('[L.titles[2],[L.modes','[L.titles[1],[L.modes').replace('[L.titles[4],A.notes]','[L.titles[3],A.notes]')
- .replace(/back.onclick=\(\)=>\{if\(step>0\)[\s\S]*?;render\(\)\}\)\(\);/,()=>`back.onclick=()=>{if(step>0)go(step-1)};next.onclick=()=>{if(!next.disabled&&!next.hidden&&step<4)go(step+1)};render()})();`)
+ .replace(/back.onclick=\(\)=>\{if\(step>0\)[\s\S]*?;render\(\)\}\)\(\);/,()=>`back.onclick=()=>{if(step>0)go(path()[path().indexOf(step)-1])};next.onclick=()=>{if(!next.disabled&&!next.hidden&&step<4)go(path()[path().indexOf(step)+1])};render()})();`)
 }
+
 
