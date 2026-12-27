@@ -1,3 +1,4 @@
+import {loadSizes,dimensions} from './sizes.js'
 import {S} from './atelier-copy.js'
 export const belongs=(x,key)=>kind(x)===key||(x.id===S&&key==='necklace')
 const css=`<style>
@@ -54,12 +55,15 @@ export function kind(x){
  const type=(x.originalType||x.type||'').trim().toLowerCase()
  return type==='jewellery set'?'set':order.includes(type)?type:'other'
 }
-export function salon(body,items,category,img,esc,T,bg,path){
+export async function salon(body,items,category,img,esc,T,bg,path,db){
  const label=Object.fromEntries(Array.from(body.matchAll(/data-filter="([a-z]+)"[^>]*>([^<]+)<\/button>/g),m=>[m[1],m[2]]))
  const heading=body.match(/<h1>([^<]+)<\/h1>/)?.[1]||(bg?'Нашите творения':T('Our Creations'))
  const all=bg?'Виж всички':T('View all creations')
  const groups=order.map(key=>[key,items.filter(x=>category==='all'?kind(x)===key:belongs(x,key)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','en',{numeric:true})||a.id.localeCompare(b.id))]).filter(([,xs])=>xs.length)
  const photo=x=>x.count||x.photos?.length
+ const shown=category?groups.filter(([key])=>category==='all'||category===key).flatMap(([,xs])=>xs):groups.map(([,xs])=>xs.find(photo)).filter(Boolean)
+ await Promise.all([...new Set(shown.slice(0,20))].map(x=>loadSizes(db,x)))
+ const attrs=x=>dimensions(x,0,img(x,0)).replace('(max-width: 760px) 94vw, 780px','(max-width: 680px) 92vw, (max-width: 1160px) 44vw, 510px')+(x===shown[0]?' fetchpriority="high"':'')
  const categoryTitle=category==='all'?all:label[category]
  const back='<a class="return" href="'+path+'">← '+(bg?'Категории':T('Categories'))+'</a>'
  const empty=body.match(/<p class="collection-empty">[^<]*<\/p>/)?.[0]||''
@@ -67,7 +71,7 @@ export function salon(body,items,category,img,esc,T,bg,path){
  if(!category){
   content='<div class="doors">'+groups.map(([k,xs],i)=>{
    const cover=xs.find(photo)
-   return `<a class="door" style="--delay:${i*65}ms" href="?category=${k}">${cover?'<img src="'+img(cover,0)+'" alt="'+esc(cover.name)+'" loading="'+(i<2?'eager':'lazy')+'">':''}<span class="caption">${label[k]}</span><span class="arrow" aria-hidden="true">↗</span></a>`
+   return `<a class="door" style="--delay:${i*65}ms" href="?category=${k}">${cover?'<img src="'+img(cover,0)+'"'+attrs(cover)+' alt="'+esc(cover.name)+'" loading="'+(i<2?'eager':'lazy')+'">':''}<span class="caption">${label[k]}</span><span class="arrow" aria-hidden="true">↗</span></a>`
   }).join('')+'</div>'
   if(groups.length)content+='<a class="see-all" href="?category=all" style="--delay:'+groups.length*65+'ms">'+all+' <span aria-hidden="true">→</span></a>'
   else content+=empty
@@ -76,7 +80,7 @@ export function salon(body,items,category,img,esc,T,bg,path){
    const works=xs.map((x,i)=>{
     const name=esc(x.name||x.type||'GEMIQUE')
     const status=x.status==='Sold'?(bg?'Продадено':T('Sold')):x.status==='Reserved'?(bg?'Резервирано':T('Reserved')):''
-    return `<a class="work" style="--delay:${Math.min(i,4)*60}ms" href="?piece=${encodeURIComponent(x.id)}">${photo(x)?'<img alt="'+name+' – '+esc(label[key])+'" loading="'+(i?'lazy':'eager')+'" src="'+img(x,0)+'">':''}<h3>${name} <span aria-hidden="true">↗</span></h3>${status?'<small>'+status+'</small>':''}</a>`
+    return `<a class="work" style="--delay:${Math.min(i,4)*60}ms" href="?piece=${encodeURIComponent(x.id)}">${photo(x)?'<img alt="'+name+' – '+esc(label[key])+'" loading="'+(i?'lazy':'eager')+'" src="'+img(x,0)+'"'+attrs(x)+'>':''}<h3>${name} <span aria-hidden="true">↗</span></h3>${status?'<small>'+status+'</small>':''}</a>`
    }).join('')
    return '<section class="group">'+(category==='all'?'<h2>'+label[key]+'</h2>':'')+'<div class="works">'+works+'</div></section>'
   }).join('')||empty

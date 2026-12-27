@@ -1,4 +1,5 @@
 import {enhance} from './boutique.js'
+import {editions} from './editions.js'
 import {localCopy} from './atelier-copy.js'
 import {core,prefix,metadata,editorial} from './seo.js'
 import {validCategory} from './salon.js'
@@ -74,14 +75,15 @@ async function translate(env,lang,strings,name=''){
 }
 const bgWords=new Map('Necklace|Колие;Bracelet|Гривна;Ring|Пръстен;Earrings|Обеци;Brooch|Брошка;Pendant|Висулка;Jewellery set|Комплект;Other|Друго;Onyx|Оникс;Amethyst|Аметист;Rose quartz|Розов кварц;Tourmaline|Турмалин;Fluorite|Флуорит;Agate|Ахат;Labradorite|Лабрадорит;Garnet|Гранат;Moonstone|Лунен камък;Turquoise|Тюркоаз;Aquamarine|Аквамарин;Citrine|Цитрин;Pearl|Перла;Jade|Нефрит;Swarovski crystal|Кристал Swarovski;Silver 925|Сребро 925;Gold|Злато;Gold-plated silver|Позлатено сребро;Jewellery cord|Бижутерска корда;Crystal|Кристал;Stainless steel|Неръждаема стомана;Handwoven beadwork|Ръчно плетене с мъниста;Fine beadwork|Фина плетка с мъниста;Complex decorative weave|Сложна декоративна плетка;Stringing|Нанизване;Wire wrapping|Увиване с тел;Chain|Верижка;Mixed technique|Смесена техника;Handcrafted|Ръчна изработка'.split(';').map(x=>x.split('|')))
 export async function products(items,lang,env,detail){
- if(lang==='en')return
+ if(lang==='en'){if(detail)for(const x of items)x.description=localCopy(x,lang).description||x.description;return}
  const words=new Set()
  const terms=['type','stones','materials','technique']
- const word=t=>lang==='bg'?bgWords.get(t):null
+ const word=t=>lang==='bg'?bgWords.get(t):editions[lang]?.[t==='Gold'?'Gold metal':t]
  for(const x of items)for(const k of terms)for(const t of (x[k]||'').split(' · '))if(t&&!word(t))words.add(t)
  const convert=async s=>env.GOOGLE_TRANSLATE_KEY&&s.length?translate(env,lang,s):v=>v
  const tr=editorial(await convert([...words].sort()),lang)
  for(const x of items){
+  if(env.GOOGLE_TRANSLATE_KEY&&terms.some(k=>(x[k]||'').split(' · ').some(t=>t&&!word(t)&&!['TOHO','Miyuki'].includes(t))))x.machineTerms=true
   x.originalType=x.type
   x.originalStones=x.stones
   for(const k of terms)x[k]=(x[k]||'').split(' · ').map(t=>word(t)||tr(t)).join(' · ')
@@ -123,7 +125,7 @@ function template(source,t){
    .replace('L.types.findIndex','sourceLabels.types.findIndex').replace('L.stones.findIndex','sourceLabels.stones.findIndex')
    .replaceAll('"Inspired by: "',()=>safeJSON(t('Inspired by:')+' '))
   if(chunk.startsWith('<'))return chunk.replace(/(aria-label|placeholder|alt|name="description" content)="([^"]+)"/g,(_,key,v)=>key+'="'+escape(t(decode(v)))+'"')
-  if(!/[a-z]/i.test(chunk)||chunk.includes('DESIGN PREVIEW'))return chunk
+  if(!/\p{L}/u.test(chunk)||chunk.includes('DESIGN PREVIEW'))return chunk
   return chunk.replace(chunk.trim(),()=>escape(t(decode(chunk.trim()))))
  })
 }
@@ -132,7 +134,11 @@ export async function page(source,env,u){
  const bg=u.pathname.startsWith('/bg/')
  let lang=bg?'bg':list.find(([c])=>c===u.searchParams.get('lang')&&c!=='bg')?.[0]||'en'
  let t=v=>v
- if(!bg&&lang!=='en'){
+ if(core.includes(lang)){
+  const copy=editions[lang]
+  t=v=>Object.hasOwn(copy,v.trim())?copy[v.trim()]:v
+  source=template(source,t)
+ }else if(!bg&&lang!=='en'){
   const texts=[...labels]
   template(source,v=>{texts.push(v);return v})
   try{t=editorial(await translate(env,lang,texts),lang);source=template(source,t)}
@@ -213,7 +219,7 @@ export function finish(body,state,u,res,machine){
  body=metadata(enhance(body,route,state),lang,route,state.piece,escape,category,canonical(lang),state.related,state.emptyMeta)
  const css='<style>#locale-open,#locales button{border:0;background:none;color:#eee0fc;letter-spacing:1px;cursor:pointer;min-height:44px;padding:4px;font:13px Arial}#locales{width:min(360px,86vw);padding:0;background:#110e16;color:#f4edf9;border:1px solid #55435d;border-radius:12px;max-height:85dvh}#locales::backdrop{background:#050308bb}#locales article{padding:18px}#locales button{float:right;font-size:23px;width:44px}#locales h2{font:23px Georgia;margin:9px 0 18px}#locales input{font:16px Arial;color:white;background:#211927;border:1px solid #594461;padding:12px;width:100%;box-sizing:border-box}#locales section{display:block;overflow:auto;max-height:51dvh;padding:0;margin:8px 0 0;min-height:0}#locales a:not([hidden]){display:block;text-align:start;padding:13px;font:16px Georgia;color:#eee4f3;text-decoration:none}#locales a:hover,#locales a[aria-current]{background:#35273e}#locales a:nth-child(7){border-bottom:1px solid #61486d}#slides{direction:ltr}html[lang] nav a{white-space:normal;overflow-wrap:anywhere}</style>'
  const menu='<div class="languages"><button type="button" id="locale-open" aria-haspopup="dialog" aria-label="'+escape(bg?'Език':t('All languages'))+'">◎ '+lang.toUpperCase()+' ▾</button></div>'
- const dialog='<dialog id="locales"><article><button type="button" aria-label="Close">×</button><h2>'+escape(bg?'Всички езици':t('All languages'))+'</h2><input type="search" aria-label="Language" placeholder="'+escape(bg?'Търсене на език':t('Search languages'))+'"><section></section></article></dialog><script>('+selectLanguage+')('+safeJSON(list)+','+safeJSON(lang)+')</script>'
+ const dialog='<dialog id="locales"><article><button type="button" aria-label="'+escape(t('Close'))+'">×</button><h2>'+escape(bg?'Всички езици':t('All languages'))+'</h2><input type="search" aria-label="Language" placeholder="'+escape(bg?'Търсене на език':t('Search languages'))+'"><section></section></article></dialog><script>('+selectLanguage+')('+safeJSON(list)+','+safeJSON(lang)+')</script>'
  body=body.replace(/<html lang="[^"]+"/,'<html lang="'+(machine&&!bg?lang+'-x-mtfrom-en':lang)+'" dir="'+(rtl?'rtl':'ltr')+'"')
  .replace(/<div class="languages"[^>]*>.*?<\/div>/,()=>menu)
  .replace('<head>',()=>'<head>'+head).replace('</head>',()=>css+'</head>')

@@ -42,8 +42,26 @@ export function localCopy(x,l){
  if(i<0||j<0||names[i]!==x.name)return {}
  const same=x.updated===versions[x.id]
  return {title:same?x.name+' – '+captions[i][j]:null,
- description:l==='nl'&&x.description?.trim().replace(/\s+/g,' ')===original[i]?dutch[i]+' Eén keer gemaakt. Nooit herhaald.':null,
+ description:x.description?.trim().replace(/\s+/g,' ')===original[i]?(l==='nl'?dutch[i]+' Eén keer gemaakt. Nooit herhaald.':portraits[l]?.[i]):null,
  alt:k=>{const line=alts[i][same?k:x.photos?.[k]?.captionIndex];return line?x.name+' – '+line.split('|')[j]:null}}
 }
 export const companions={[T]:[S,N],[S]:[N,A],[A]:[S],[N]:[S]}
 
+const portraits={
+ en:[null,
+ 'A deep blue faceted pendant gives Thalassa its name, from the Greek word for sea. Fine rows of beads trace its outline. Three leaf shapes in shades of ink blue and teal fan out below it. Galline echoes their shape and colour in the drop earrings. Each movement catches the light.',
+ 'An aubade is a song at daybreak. Rows of raspberry beads frame soft pink centres, and clusters of translucent beads catch the light. Galline repeats the bracelet’s delicate rhythm of rounded and elongated forms in the earrings.',
+ 'Fine handwoven beadwork frames the black onyx of Nocturne. Small points of light along the edges bring out the depth of the polished stones. Look closely at the curves and you can see the patience and precision of Galline’s hand.'],
+ fr:[null,
+ 'Thalassa emprunte son nom au mot grec qui désigne la mer. De fins rangs de perles dessinent le contour du pendentif facetté, d’un bleu profond. Trois feuilles se déploient à sa base, du bleu encre au turquoise. Galline en reprend les lignes et les nuances dans les boucles d’oreilles, qui accrochent la lumière à chaque mouvement.',
+ 'Une aubade est un air que l’on joue au lever du jour. Des rangs de perles couleur framboise entourent des cœurs rose pâle. De petites grappes de perles translucides captent la lumière. Galline reprend dans les boucles d’oreilles le rythme du bracelet, entre courbes et formes allongées.',
+ 'Dans Nocturne, un fin tissage de perles réalisé à la main épouse les courbes de l’onyx noir. De discrets reflets en soulignent la profondeur. La régularité des rangs révèle la patience et la précision de Galline.'],
+ de:[null,
+ 'Thalassa trägt den griechischen Namen für das Meer. Feine Perlenreihen umrahmen den tiefblauen, facettierten Anhänger. An seinem unteren Rand fächern sich drei Blattformen in Tintenblau und Türkis auf. Galline greift ihre Farben und Konturen in den Ohrhängern auf, die bei jeder Bewegung das Licht einfangen.',
+ 'Eine Aubade ist ein Lied zum Tagesanbruch. Himbeerrote Perlenreihen umrahmen die zartrosa Mitte der einzelnen Motive. Kleine Gruppen durchscheinender Perlen fangen das Licht ein. In den Ohrringen greift Galline den Wechsel von runden und länglichen Formen des Armbands auf.',
+ 'Bei Nocturne folgt ein von Hand gewebter Saum aus kleinen Perlen den Rundungen des schwarzen Onyx. Feine Lichtreflexe betonen die Tiefe der Steine. In den gleichmäßigen Reihen zeigen sich Gallines Geduld und Präzision.'],
+ bg:[null,
+ 'Името Thalassa идва от гръцката дума за море. Фини редове мъниста очертават тъмносинята фасетирана висулка. В долния ѝ край се разтварят три листа в нюанси от мастиленосиньо до тюркоазено. Galline повтаря формата и цветовете им в обеците, които улавят светлината при всяко движение.',
+ 'Името Aubade идва от песен, изпълнявана на разсъмване. Редове от малиновочервени мъниста обгръщат нежнорозовите центрове, а малки гроздове от полупрозрачни мъниста улавят светлината. В обеците Galline повтаря ритъма на гривната с редуване на заоблени и издължени форми.',
+ 'Фина ръчна плетка от мъниста следва извивките на черния оникс в Nocturne. Малки отблясъци по ръба подчертават дълбочината на камъните. В равните редове личат търпението и прецизността на Galline.']
+}

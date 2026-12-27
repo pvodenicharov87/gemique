@@ -284,7 +284,7 @@ async function boutique(req,env,u){
    state.source=state.source.replace('<div id="gm-context" hidden></div>',()=>context).replace('value="'+(x.status==='Available'?'purchase':'piece')+'"',m=>m+' selected')
   }
  }
- let machine=!['bg','en'].includes(lang)
+ let machine=!core.includes(lang)
  if(!db||!/^\/(bg\/)?(available|creations)(\.html)?\/?$/.test(path))return finish(state.source,state,u,res,machine)
  const category=available?'':validCategory(u.searchParams.get('category'))
  const id=u.searchParams.get('piece'),items=[]
@@ -300,7 +300,7 @@ async function boutique(req,env,u){
  
  try{
   if(available||id)await products(items,lang,env,!!id)
-  if(bg&&items.some(x=>x.machine))machine=true
+  if(items.some(x=>x.machine||x.machineTerms))machine=true
  }catch{if(id&&items[0])items[0].untranslated=true}
  const img=(x,i)=>esc(imageURL(x,i).replace('https://gemique.be',''))
  function info(x){
@@ -329,7 +329,7 @@ async function boutique(req,env,u){
  body=body.replace(/<main>[\s\S]*?<\/main>/,()=>detail)
  }else if(!available){
  if(category&&category!=='all'&&!items.some(x=>belongs(x,category)))return new Response('Not found',{status:404})
- body=salon(body,items,category,img,esc,T,bg,path)
+ body=await salon(body,items,category,img,esc,T,bg,path,db)
  }else{
  state.empty=!items.length
  const cards=items.sort((a,b)=>b.updated-a.updated).map((x,index)=>`<a class="collection-entry" data-type="${(x.originalType||x.type)==='Jewellery set'?'set':esc((x.originalType||x.type||'').toLowerCase()||'other')}" href="?piece=${x.id}">${(x.count||x.photos?.length)?`<img loading="${index===0?'eager':'lazy'}" src="${img(x,0)}" alt="${esc(photoLabel(x,lang,0))}">`:'<div></div>'}${info(x)}</a>`).join('')
