@@ -60,6 +60,7 @@ document.addEventListener('submit',async e=>{
  if(f.atelierData){
   const payload=f.atelierData()
   data.set('message',payload.text)
+  data.set('preferences',JSON.stringify(payload.preferences))
   if(payload.files.length>4||payload.files.reduce((n,v)=>n+v.size,0)>12582912){err.textContent=msg('size');return}
   for(const file of payload.files)data.append('photo',file)
  }
@@ -89,7 +90,7 @@ export function prepare(source,path,bg,contact){
    source=source.replace(' (local preview)','').replace(' (локален преглед)','').replace(/<p class="atelier-note">.*?<\/p>/,'<p class="atelier-note">'+l('Each creation is unique. Up to 4 photos (JPEG, PNG or WebP), 12 MB total.','Всяко творение е уникално. До 4 снимки (JPEG, PNG или WebP), общо до 12 MB.')+'</p>')
    .replace('</main>',()=>'</main><template id="gm-atelier">'+form(bg,true)+'</template>'+client)
    .replace('function render(){','function render(){next.hidden=step===5;next.style.display=step===5?"none":"";')
-   .replace("field(L.name,'name');field(L.email,'email');field(L.phone,'phone')",`const form=q('#gm-atelier').content.firstElementChild.cloneNode(true);c.append(form);for(const k of ['name','email','phone','address']){form.elements[k].value=A[k]||'';form.elements[k].oninput=e=>A[k]=e.target.value}form.atelierData=()=>({files,text:Array.from(dl.children).slice(0,-1).map((d,i)=>i===1?preferenceText():d.firstChild.textContent+': '+d.lastChild.textContent).join('\\n\\n')})`)
+   .replace("field(L.name,'name');field(L.email,'email');field(L.phone,'phone')",`const form=q('#gm-atelier').content.firstElementChild.cloneNode(true);c.append(form);for(const k of ['name','email','phone','address']){form.elements[k].value=A[k]||'';form.elements[k].oninput=e=>A[k]=e.target.value}form.atelierData=()=>({files,preferences:{type:A.type,mode:A.mode,colors:A.colors,stones:A.stones,size:A.size,notes:A.notes},text:Array.from(dl.children).slice(0,-1).map((d,i)=>i===1?preferenceText():d.firstChild.textContent+': '+d.lastChild.textContent).join('\\n\\n')})`)
    .replace(/if\(step===5\)\{if\(!A.name[\s\S]*?return\}step\+\+;/,'if(step===5)return;step++;')
    source=journey(source)
   }

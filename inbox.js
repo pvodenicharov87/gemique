@@ -1,3 +1,4 @@
+import {notification,languageName} from './mail-bg.js'
 const subjects={general:'General enquiry',piece:'Creation',purchase:'Availability and purchase',bespoke:'Bespoke',delivery:'Delivery and care',atelier:'Private Atelier'}
 const uuid=/^[a-f0-9-]{36}$/
 const ttl=90*86400
@@ -37,7 +38,7 @@ export async function receive(req,env,sign){
  let state='Not sent'
  try{
   if(env.CONTACT_RECIPIENT&&env.CONTACT_MAIL){
-   const fields=[['Име',name],['Имейл',email],['Адрес',address],['Телефон',phone],['Бижу',record.product?.name],[subject==='atelier'?'Предпочитания':'Съобщение',message]].filter(([,v])=>v)
+   const fields=[['Име',name],['Имейл',email],['Език на запитването',languageName(language)],['Адрес',address],['Телефон',phone],['Бижу',record.product?.name],[subject==='atelier'?'Предпочитания':'Съобщение',await notification(env,record,get('preferences'))]].filter(([,v])=>v)
    const clean=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
    const topic={general:'Общо запитване',piece:'Запитване за бижу',purchase:'Наличност и покупка',bespoke:'Бижу по поръчка',delivery:'Доставка и грижа за бижуто',atelier:'Частно ателие'}[subject]
    const attachments=photos.map(({type,b},i)=>({
@@ -80,3 +81,4 @@ export async function inbox(db,u,html,esc,nav){
  }))
  return html(nav+'<h1>Customer enquiries</h1><p>Stored for 90 days · Brussels time</p>'+(rows.join('')||'No enquiries yet.')+(page.list_complete?'':'<a href="?cursor='+encodeURIComponent(page.cursor)+'">Older enquiries →</a>'))
 }
+
