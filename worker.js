@@ -1,3 +1,4 @@
+import {signature} from './signature.js'
 import {preserve,companions} from './atelier-copy.js'
 import {photoLabel,imageURL} from './discovery.js'
 import {core,prefix} from './seo.js'
@@ -185,12 +186,12 @@ async function photoResponse(db,photo){
  const bytes=photo.key?await db.get(photo.key,'arrayBuffer'):Uint8Array.from(atob(photo.data),c=>c.charCodeAt(0))
  return new Response(bytes,{status:bytes?200:404,headers:{'Content-Type':photo.type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
 }
-function inspired(x,bg,T){
+function inspired(x,bg,T,lang){
  const labels=[['Necklace','Колие'],['Bracelet','Гривна'],['Earrings','Обеци'],['Ring','Пръстен'],['Brooch','Брошка'],['Pendant','Висулка'],['Jewellery set','Комплект'],['Other','Друг вид'],['Onyx','Оникс'],['Moonstone','Лунен камък'],['Amethyst','Аметист'],['Rose quartz','Розов кварц'],['Aquamarine','Аквамарин'],['Malachite','Малахит'],['Garnet','Гранат'],['Citrine','Цитрин'],['Labradorite','Лабрадорит'],['Tourmaline','Турмалин'],['Fluorite','Флуорит'],['Ruby','Рубин']]
  const translate=v=>labels.find(pair=>pair.some(t=>t.toLowerCase()===v.trim().toLowerCase()))?.[bg?1:0]||v
  const type=translate(x.type||''),stone=(x.stones||'').split(' · ').filter(Boolean).map(translate).join(' · ')
  const q=new URLSearchParams({inspiration:x.name||type||'GEMIQUE',id:x.id,type:bg?type:x.originalType||type,stone:bg?stone:x.originalStones||stone,materials:[stone,x.materials].filter(Boolean).join(' · '),technique:x.technique||''})
- return `<div style="text-align:center;margin:32px auto"><a id="inspired-link" style="display:inline-block;padding:16px 22px;color:#eddef8;border:1px solid #967ba9;text-decoration:none" href="${bg?'/bg':''}/atelier?${esc(q.toString())}">${bg?'Поръчайте творение, вдъхновено от това бижу':T('Request a creation inspired by this piece')} ↗</a><small style="display:block;margin:14px;color:#c3a9dc">${bg?'Всяко ново творение остава уникално.':T('Every new creation remains unique.')}</small></div>`
+ return `<div style="text-align:center;margin:32px auto"><a id="inspired-link" style="display:inline-block;padding:16px 22px;color:#eddef8;border:1px solid #967ba9;text-decoration:none" href="${bg?'/bg':''}/atelier?${esc(q.toString())}">${bg?'Поръчайте творение, вдъхновено от това бижу':T('Request a creation inspired by this piece')} ↗</a><small style="display:block;margin:14px;color:#c3a9dc">${esc(signature[lang]?.line||T('Every new creation remains unique.'))}</small></div>`
 }
 // Pre-launch records and their images stay private under the original creation: keys.
 async function boutique(req,env,u){
@@ -283,9 +284,9 @@ async function boutique(req,env,u){
  function info(x){
  const labels=bg?['Вид','Камъни','Материали','Техника']:['Type','Gemstones','Materials','Technique'].map(T)
  const status=bg?['','Налично','Резервирано','Продадено'][statuses.indexOf(x.status)]:(x.status==='Portfolio'?'':t(x.status))
- return `<div><h2>${esc(x.name||x.type||'GEMIQUE')}</h2><dl>${[x.type,x.stones,x.materials,x.technique].map((v,i)=>v?`<div><dt>${labels[i]}</dt><dd>${esc(v)}</dd></div>`:'').join('')}</dl><p>${esc(status)} ${available&&x.price?'€'+esc(x.price):''}</p></div>`
+ return `<div><h2>${esc(x.name||x.type||'GEMIQUE')}</h2><dl>${[x.type,x.stones,x.materials,x.technique].map((v,i)=>v?`<div><dt>${labels[i]}</dt><dd>${esc(v)}</dd></div>`:'').join('')}</dl><p>${esc(status)} ${available&&x.price?'€'+esc(x.price):''}${id&&available?' · 1/1':''}</p></div>`
  }
- let body=state.source.replace(/<footer>[^<]*<\/footer>/,'<footer>GEMIQUE · V0.43</footer>')
+ let body=state.source.replace(/<footer>[^<]*<\/footer>/,'<footer>GEMIQUE · V0.44</footer>')
  if(id){
  body=body.replace(/<div style="text-align:center"><a class="gm-link"[^<]*<\/a><\/div><footer>/,'<footer>')
  const x=items[0]
@@ -297,7 +298,7 @@ async function boutique(req,env,u){
  if(x.name)body=body.replace(/<title>[^<]*<\/title>/,()=>'<title>'+esc(x.name)+' | GEMIQUE</title>')
  const detail=`<main><section class="piece"><a href="${path}${category?'?category='+category:''}">← ${bg?'Назад':T('Back')}</a>
  ${gallery(x,bg,img,T,lang)}
- ${info(x).replace('<h2>','<h1 style="font-size:clamp(30px,4vw,48px)">').replace('</h2>','</h1>')}<p lang="${x.untranslated?'en':x.machine?lang+'-x-mtfrom-en':lang}" style="white-space:pre-wrap">${esc(x.description)}</p><a class="gm-link" href="${bg?'/bg':''}/contact?piece=${x.id}">${available?(bg?'Запитване за покупка':T('Enquire about purchasing this piece')):(bg?'Попитайте за това бижу':T('Ask about this creation'))} ↗</a>${available?"":inspired(x,bg,T)}</section></main>`
+ ${info(x).replace('<h2>','<h1 style="font-size:clamp(30px,4vw,48px)">').replace('</h2>','</h1>')}<p lang="${x.untranslated?'en':x.machine?lang+'-x-mtfrom-en':lang}" style="white-space:pre-wrap">${esc(x.description)}</p><a class="gm-link" href="${bg?'/bg':''}/contact?piece=${x.id}">${available?(bg?'Запитване за покупка':T('Enquire about purchasing this piece')):(bg?'Попитайте за това бижу':T('Ask about this creation'))} ↗</a>${available?"":inspired(x,bg,T,lang)}</section></main>`
  body=body.replace(/<main>[\s\S]*?<\/main>/,()=>detail)
  }else if(!available){
  if(category&&category!=='all'&&!items.some(x=>kind(x)===category))return new Response('Not found',{status:404})
@@ -356,6 +357,6 @@ async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.sea
  items.sort((a,b)=>b.updated-a.updated)
  if(saved&&items.some(x=>x.id===saved)){const fresh=await db.get('catalog:creation:'+saved,'json');if(fresh)items=items.map(x=>x.id===saved?fresh:x)}
  return inventory(items,saved)}
- return html('<h1>GEMIQUE</h1><p>Administration · V0.43</p><section><a style="display:block;text-decoration:none" href="/admin/creations"><h2>Existing creations ↗</h2><p>Browse categories · Edit · Delete</p></a></section><section><a style="display:block;text-decoration:none" href="/admin/add"><h2>Add new creation ↗</h2><p>Our Creations · Available Exclusives</p></a></section><section><a href="/admin/enquiries"><h2>Customer enquiries ↗</h2></a><p>Contact · Jewellery · Private Atelier</p></section><a href="/">Return to boutique</a><form method="post" action="/admin/logout"><button>Sign out</button></form>')}
+ return html('<h1>GEMIQUE</h1><p>Administration · V0.44</p><section><a style="display:block;text-decoration:none" href="/admin/creations"><h2>Existing creations ↗</h2><p>Browse categories · Edit · Delete</p></a></section><section><a style="display:block;text-decoration:none" href="/admin/add"><h2>Add new creation ↗</h2><p>Our Creations · Available Exclusives</p></a></section><section><a href="/admin/enquiries"><h2>Customer enquiries ↗</h2></a><p>Contact · Jewellery · Private Atelier</p></section><a href="/">Return to boutique</a><form method="post" action="/admin/logout"><button>Sign out</button></form>')}
 export default{async fetch(req,env){const u=new URL(req.url);if(!(u.pathname==='/admin'||u.pathname.startsWith('/admin/')))return boutique(req,env,u);if(!env.ADMIN_PASSWORD||!env.ADMIN_SESSION_SECRET)return login('Administrator access is awaiting server configuration.');if(u.pathname==='/admin/login'&&req.method==='POST'){const f=await req.formData();if(f.get('username')!=='gemique'||!eq(String(f.get('password')||''),env.ADMIN_PASSWORD))return login('Incorrect username or password.');const token=String(Date.now()+28800000)+'.'+crypto.randomUUID();return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin='+token+'.'+await sign(token,env.ADMIN_SESSION_SECRET)+'; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=28800','Cache-Control':'no-store'}})}if(u.pathname==='/admin/logout'&&req.method==='POST')return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin=; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0'}});const cookie=(req.headers.get('Cookie')||'').match(/(?:^|; )gemique_admin=([^;]+)/)?.[1]||'';const parts=cookie.split('.');if(parts.length!==3||Number(parts[0])<Date.now()||!eq(parts[2],await sign(parts.slice(0,2).join('.'),env.ADMIN_SESSION_SECRET)))return login();try{return await manage(req,env,u)}catch{return html(nav+'<p>Storage error. Check saved creations before retrying.</p>',503)}}};
 

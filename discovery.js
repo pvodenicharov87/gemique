@@ -1,3 +1,4 @@
+import {signature} from './signature.js'
 import {trails} from './trails.js'
 import {localCopy} from './atelier-copy.js'
 const root='https://gemique.be'
@@ -31,7 +32,10 @@ export function discover(body,l,route,x,esc,cat,url,row,related){
  const group=categories[l].split('|')[kinds.indexOf(cat)]
  const title=x?localCopy(x,l).title||productName(x,l):group?group+' '+country:row[0]
  const facts=x?compact([x.stones,x.materials,x.technique]):''
- const desc=(x?localCopy(x,l).title?[title+'.',x.description||facts,origin]:[title+'.',origin,facts&&facts+'.',x.description]:group?[group+'.',intro]:[row[1]]).filter(Boolean).join(' ').replace(/\s+/g,' ').trim()
+ const sig=signature[l]
+ if(route==='/')body=body.replace(/(<a class="discover-item" href="\/(?:bg\/)?creations(?:\.html)?">[\s\S]*?<\/h2><p>)[^<]*(<\/p>)/,(_,start,end)=>start+esc(sig.caption)+end)
+ const base={'/':sig.home,'/artist':sig.artist,'/creations':sig.collection}[route]||row[1]
+ const desc=(x?[title+'.',sig.piece,facts||x.description]:group?[group+'.',intro]:[base]).filter(Boolean).join(' ').replace(/\s+/g,' ').trim()
  const brief=desc.length>158?desc.slice(0,155).replace(/\s+\S*$/,'').replace(/[ ·,.;]+$/,'')+'…':desc
  const org={'@type':'Organization','@id':root+'/#organization',name:'GEMIQUE',url:root+'/'}
  const artist={'@type':'Person','@id':root+'/artist#galline',name:'Galline',url:root+'/artist'}
@@ -48,7 +52,7 @@ export function discover(body,l,route,x,esc,cat,url,row,related){
    item.category=x.type||undefined
    const price=String(x.price||'').trim().replace(',','.')
    if(/^\d+(\.\d{1,2})?$/.test(price)&&Number(price)>0)item.offers={'@type':'Offer',price,priceCurrency:'EUR',availability:'https://schema.org/InStock',url,seller:{'@id':org['@id']}}
-  }else item.creator={'@id':artist['@id']}
+  }else{item.creator={'@id':artist['@id']};item.creditText=sig.line}
   graph.push(item);page.mainEntity={'@id':item['@id']}
  }
  body=trails(body,l,route,x,esc,cat,url,graph,related)
