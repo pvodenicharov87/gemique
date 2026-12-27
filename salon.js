@@ -1,3 +1,5 @@
+import {S} from './atelier-copy.js'
+export const belongs=(x,key)=>kind(x)===key||(x.id===S&&key==='necklace')
 const css=`<style>
 @view-transition{navigation:auto}
 .gm-salon{max-width:1160px;margin:auto;padding:clamp(34px,5vw,72px) 5% 34px;text-align:center;color:#f7f0ec}
@@ -56,7 +58,7 @@ export function salon(body,items,category,img,esc,T,bg,path){
  const label=Object.fromEntries(Array.from(body.matchAll(/data-filter="([a-z]+)"[^>]*>([^<]+)<\/button>/g),m=>[m[1],m[2]]))
  const heading=body.match(/<h1>([^<]+)<\/h1>/)?.[1]||(bg?'Нашите творения':T('Our Creations'))
  const all=bg?'Виж всички':T('View all creations')
- const groups=order.map(key=>[key,items.filter(x=>kind(x)===key).sort((a,b)=>(a.name||'').localeCompare(b.name||'','en',{numeric:true})||a.id.localeCompare(b.id))]).filter(([,xs])=>xs.length)
+ const groups=order.map(key=>[key,items.filter(x=>category==='all'?kind(x)===key:belongs(x,key)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','en',{numeric:true})||a.id.localeCompare(b.id))]).filter(([,xs])=>xs.length)
  const photo=x=>x.count||x.photos?.length
  const categoryTitle=category==='all'?all:label[category]
  const back='<a class="return" href="'+path+'">← '+(bg?'Категории':T('Categories'))+'</a>'
@@ -74,7 +76,7 @@ export function salon(body,items,category,img,esc,T,bg,path){
    const works=xs.map((x,i)=>{
     const name=esc(x.name||x.type||'GEMIQUE')
     const status=x.status==='Sold'?(bg?'Продадено':T('Sold')):x.status==='Reserved'?(bg?'Резервирано':T('Reserved')):''
-    return `<a class="work" style="--delay:${Math.min(i,4)*60}ms" href="?piece=${encodeURIComponent(x.id)}&amp;category=${category}">${photo(x)?'<img alt="'+name+' – '+esc(label[key])+'" loading="'+(i?'lazy':'eager')+'" src="'+img(x,0)+'">':''}<h3>${name} <span aria-hidden="true">↗</span></h3>${status?'<small>'+status+'</small>':''}</a>`
+    return `<a class="work" style="--delay:${Math.min(i,4)*60}ms" href="?piece=${encodeURIComponent(x.id)}">${photo(x)?'<img alt="'+name+' – '+esc(label[key])+'" loading="'+(i?'lazy':'eager')+'" src="'+img(x,0)+'">':''}<h3>${name} <span aria-hidden="true">↗</span></h3>${status?'<small>'+status+'</small>':''}</a>`
    }).join('')
    return '<section class="group">'+(category==='all'?'<h2>'+label[key]+'</h2>':'')+'<div class="works">'+works+'</div></section>'
   }).join('')||empty
@@ -82,3 +84,4 @@ export function salon(body,items,category,img,esc,T,bg,path){
  const main='<main class="gm-salon">'+(category?back:'<div class="ornament" aria-hidden="true">✧</div>')+'<h1>'+(category?categoryTitle:heading)+'</h1>'+content+'</main>'
  return body.replace(/<main>[\s\S]*?<\/main>/,()=>main).replace('</head>',()=>css+'</head>').replace(/<script>\(\(\)=>\{const buttons=\[\.\.\.document.querySelectorAll\('\[data-filter\]'\)[\s\S]*?<\/script>/,'')
 }
+

@@ -43,8 +43,8 @@ bg:[
 ['Galline, авторът зад GEMIQUE','Запознайте се с Galline и нейното изкуство да създава бижута от камъни и мъниста.'],
 ['Контакти с ателието','Попитайте за конкретно бижу или обсъдете своя идея с ателието на GEMIQUE в Белгия.'],
 ['Налични бижута','Вижте наличните бижута на Galline с цените и детайлите на всяко творение.']]}
-export function metadata(body,lang,route,piece,esc,cat,url,related){
- const row=copy[lang]?.[pages.indexOf(route)]
+export function metadata(body,lang,route,piece,esc,cat,url,related,emptyMeta){
+ const row=emptyMeta||copy[lang]?.[pages.indexOf(route)]
  if(!row)return body
  return discover(body,lang,route,piece,esc,cat,url,row,related)
 }
@@ -168,6 +168,15 @@ for(const [en,nl] of [
  ]
 ])dutch.set(en,nl)
 export function editorial(t,lang){
+ const edits={
+ nl:{'Gemique home':'GEMIQUE – Home'},
+ de:{'Gemique home':'GEMIQUE – Startseite','HOME':'Startseite','THE ARTIST':'Die Künstlerin','Discover the artist':'Entdecken Sie die Künstlerin','AVAILABLE EXCLUSIVES':'Verfügbare Unikate','Available Exclusives':'Verfügbare Unikate','One artist. One inspiration. One unrepeatable creation.':'Eine Künstlerin. Eine Inspiration. Ein Unikat.'},
+ fr:{'Gemique home':'GEMIQUE – Accueil','HOME':'Accueil','AVAILABLE EXCLUSIVES':'Pièces disponibles','Available Exclusives':'Pièces disponibles','Discover the artist':'Découvrir l’artiste','One artist. One inspiration. One unrepeatable creation.':'Une artiste. Une inspiration. Une création unique.'}
+ }[lang]
+ if(!edits)return t
+ const original=t
+ t=s=>Object.hasOwn(edits,s.trim())?edits[s.trim()]:original(s).replace(/Galline ,/g,'Galline,').replace(/Galline Geduld/g,'Gallines Geduld')
  if(lang!=='nl')return t
  return s=>dutch.has(s.trim())?s.replace(s.trim(),()=>dutch.get(s.trim())):t(s)
 }
+

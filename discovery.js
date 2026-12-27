@@ -24,9 +24,10 @@ export function productName(x,l){
  return [x.name,[base,stone&&withWord,stone].filter(Boolean).join(' ')].filter(Boolean).join(' – ')
 }
 export function photoLabel(x,l,i){
+ if(x.photos?.[i]?.source)return photoLabel(x.photos[i].source,l,x.photos[i].position)
  return localCopy(x,l).alt?.(i)||productName(x,l)+(i?', '+(data[l]||data.en)[3]+' '+(i+1):'')
 }
-export const imageURL=(x,i)=>root+'/jewel-photo?id='+encodeURIComponent(x.id)+'&i='+i+'&v='+encodeURIComponent(x.updated)
+export const imageURL=(x,i)=>x.photos?.[i]?.source?imageURL(x.photos[i].source,x.photos[i].position):root+'/jewel-photo?id='+encodeURIComponent(x.id)+'&i='+i+'&v='+encodeURIComponent(x.updated)
 export function discover(body,l,route,x,esc,cat,url,row,related){
  const [,intro,origin,,,country]=data[l]
  const group=categories[l].split('|')[kinds.indexOf(cat)]
@@ -52,7 +53,7 @@ export function discover(body,l,route,x,esc,cat,url,row,related){
    item.category=x.type||undefined
    const price=String(x.price||'').trim().replace(',','.')
    if(/^\d+(\.\d{1,2})?$/.test(price)&&Number(price)>0)item.offers={'@type':'Offer',price,priceCurrency:'EUR',availability:'https://schema.org/InStock',url,seller:{'@id':org['@id']}}
-  }else{item.creator={'@id':artist['@id']};item.creditText=sig.line}
+  }else{if(x.technique)item.artMedium=x.technique;item.creator={'@id':artist['@id']};item.creditText=sig.line}
   graph.push(item);page.mainEntity={'@id':item['@id']}
  }
  body=trails(body,l,route,x,esc,cat,url,graph,related)
@@ -62,3 +63,4 @@ export function discover(body,l,route,x,esc,cat,url,row,related){
  if(group)body=body.replace(/(<main class="gm-salon">[\s\S]*?<h1>)[^<]*<\/h1>/,(_,a)=>a+esc(group)+'</h1><p style="font:16px/1.6 Georgia;color:#cec2d4;margin:0 auto 28px;max-width:48ch">'+esc(intro)+'</p>')
  return body.replace(/<title>[^<]*<\/title>/i,()=>'<title>'+esc(title)+' | GEMIQUE</title>').replace(/<meta name="description"[^>]*>/i,()=>'<meta name="description" content="'+esc(brief)+'">').replace('</head>',()=>head+'</head>')
 }
+

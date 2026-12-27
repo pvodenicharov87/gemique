@@ -1,5 +1,5 @@
 import {reviewed} from './reviewed.js'
-const [T,S,A,N]=['8694ce0b-6a2c-400f-abca-ff87fef65fd7','07968761-34a9-4ca2-96d7-46089a2c0c51','ce9311e2-e552-4e0f-8485-f74098ab4ecf','478656e6-3bab-44fe-b39c-a95cc6b63b22']
+export const [T,S,A,N]=['8694ce0b-6a2c-400f-abca-ff87fef65fd7','07968761-34a9-4ca2-96d7-46089a2c0c51','ce9311e2-e552-4e0f-8485-f74098ab4ecf','478656e6-3bab-44fe-b39c-a95cc6b63b22']
 const versions={[T]:1798318746609,[S]:1798317174756,[A]:1798315162293,[N]:1798313705735}
 const original=[...reviewed.keys()]
 const locales=['nl','en','fr','de','bg']
@@ -45,4 +45,5 @@ export function localCopy(x,l){
  description:l==='nl'&&x.description?.trim().replace(/\s+/g,' ')===original[i]?dutch[i]+' Eén keer gemaakt. Nooit herhaald.':null,
  alt:k=>{const line=alts[i][same?k:x.photos?.[k]?.captionIndex];return line?x.name+' – '+line.split('|')[j]:null}}
 }
-export const companions={[T]:[S,N],[S]:[T,A],[A]:[S],[N]:[T]}
+export const companions={[T]:[S,N],[S]:[N,A],[A]:[S],[N]:[S]}
+
