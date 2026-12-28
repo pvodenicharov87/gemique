@@ -236,7 +236,9 @@ export function finish(body,state,u,res,machine){
  const unavailable=(!bg&&u.searchParams.get('lang')&&lang==='en'&&u.searchParams.get('lang')!=='en')
  if(unavailable)body=body.replace('</header>','</header><p role="status" style="text-align:center;padding:12px">Translation unavailable. Showing English.</p>')
  const credit=machine?'<div style="text-align:center;padding:16px">'+badge+'</div>':''
- body=body.replace('</body>',()=>credit+dialog+'</body>')
+ const lockLabel=({nl:'Beheerderslogin',fr:'Accès administrateur',de:'Admin-Anmeldung',bg:'Вход за администратор'})[lang]||'Admin sign in'
+ const lock=`<style>#gm-admin-lock{position:fixed;left:calc(6px + env(safe-area-inset-left,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:40;width:44px;height:44px;display:grid;place-items:center;padding:0;margin:0;border:0;background:transparent;color:#ddc8ed;cursor:pointer;opacity:.62;transition:opacity .2s}#gm-admin-lock svg{box-sizing:border-box;width:30px;height:30px;padding:7px;background:#110d19;border:1px solid #786387;border-radius:50%}#gm-admin-lock:hover,#gm-admin-lock:focus-visible,#gm-admin-lock:active{opacity:1}#gm-admin-lock:focus-visible{outline:2px solid #cdafe5;border-radius:50%}</style><button id="gm-admin-lock" type="button" aria-label="${lockLabel}" title="${lockLabel}" onclick="location.assign('/admin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3"/></svg></button>`
+ body=body.replace('</body>',()=>credit+dialog+lock+'</body>')
  const headers=new Headers(res.headers)
  if(core.includes(lang)&&!unavailable&&!u.searchParams.has('inspiration')&&(!id||/\/(creations|available)$/.test(route))){
   body=body.replace(/<meta[^>]+name=["']robots["'][^>]*>/gi,'')
