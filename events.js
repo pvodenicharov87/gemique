@@ -35,5 +35,5 @@ export async function totals(db,html,nav,esc){
   }
   cursor=batch.list_complete?null:batch.cursor
  }while(cursor)
- return html(nav+'<h1>Enquiries · 90 days</h1><p>Total: '+total+'</p><p>Private Atelier: '+atelier+' · Contact: '+(total-older-atelier)+'</p><p>Older, unclassified: '+older+'</p>'+Array.from(pieces,([name,count])=>'<p>'+esc(name)+' · '+count+'</p>').join(''))
+ return html(nav+'<h1>Запитвания за последните 90 дни</h1><p>Общо: '+total+'</p><p>Частно ателие: '+atelier+' · Контакти: '+(total-older-atelier)+'</p><p>По-стари запитвания без категория: '+older+'</p>'+Array.from(pieces,([name,count])=>'<p>'+esc(name)+' · '+count+'</p>').join(''))
 }

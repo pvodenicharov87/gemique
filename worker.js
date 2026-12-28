@@ -11,12 +11,58 @@ import {salon,validCategory,kind} from './salon.js'
 import {prepare} from './contact.js'
 import {receive,inbox} from './inbox.js'
 import {page,products,finish,overrideFields,overrides} from './locale.js'
-const enc=new TextEncoder();const html=(body,status=200,headers={})=>new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GEMIQUE · Administration</title><style>body{background:#100d13;color:#e5dce9;font:16px Georgia,serif;margin:0;padding:32px 18px}main{max-width:760px;margin:6vh auto}h1{letter-spacing:.13em;color:#e2dce6}small,p{color:#c3a9dc}form,section{border:1px solid #55435d;padding:24px;margin:20px 0}label{display:block;margin:16px 0}input,select,textarea{display:block;width:100%;box-sizing:border-box;padding:12px;background:#19121f;color:white;border:1px solid #705781;margin-top:8px}textarea{min-height:110px}button:disabled{opacity:.45}button,a{color:#e5dce9}button{background:#392644;border:1px solid #a68bb8;padding:12px 20px;cursor:pointer}article{border-bottom:1px solid #55435d;padding:16px 0}</style><main><small>GEMIQUE · PRIVATE ADMINISTRATION</small>'+body+'</main></html>',{status,headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow',...headers}});async function sign(value,key){const k=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(value))),b=>b.toString(16).padStart(2,'0')).join('')}function eq(a,b){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}const login=(msg='')=>html('<h1>GEMIQUE</h1><p>Administrator access · V0.31</p><form method="post" action="/admin/login"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button><p>'+msg+'</p></form><section><a href="/admin/enquiries"><h2>Customer enquiries ↗</h2></a><p>Contact · Jewellery · Private Atelier</p><a href="/admin/stats">Statistics ↗</a></section><a href="/">Return to boutique</a>');
+const enc=new TextEncoder();const html=(body,status=200,headers={})=>new Response('<!doctype html><html lang="bg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GEMIQUE · Администрация</title><style>body{background:#100d13;color:#e5dce9;font:16px Georgia,serif;margin:0;padding:32px 18px}main{max-width:760px;margin:6vh auto}h1{letter-spacing:.13em;color:#e2dce6}small,p{color:#c3a9dc}form,section{border:1px solid #55435d;padding:24px;margin:20px 0}label{display:block;margin:16px 0}input,select,textarea{display:block;width:100%;box-sizing:border-box;padding:12px;background:#19121f;color:white;border:1px solid #705781;margin-top:8px}textarea{min-height:110px}button:disabled{opacity:.45}button,a{color:#e5dce9}button{background:#392644;border:1px solid #a68bb8;padding:12px 20px;cursor:pointer}article{border-bottom:1px solid #55435d;padding:16px 0}</style><main><small>GEMIQUE · АДМИНИСТРАЦИЯ</small>'+body+'</main></html>',{status,headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow',...headers}});async function sign(value,key){const k=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(value))),b=>b.toString(16).padStart(2,'0')).join('')}function eq(a,b){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}const login=(msg='')=>html('<h1>GEMIQUE</h1><p>Вход за администратор</p><form method="post" action="/admin/login"><label>Потребителско име<input name="username" autocomplete="username" required></label><label>Парола<input type="password" name="password" autocomplete="current-password" required></label><button>Вход</button><p>'+msg+'</p></form><section><a href="/admin/enquiries"><h2>Запитвания от клиенти ↗</h2></a><p>Контакти · Бижута · Частно ателие</p><a href="/admin/stats">Статистика ↗</a></section><a href="/">Към сайта</a>');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const adminLabels={
+  "Necklace": "Колие",
+  "Bracelet": "Гривна",
+  "Earrings": "Обеци",
+  "Ring": "Пръстен",
+  "Brooch": "Брошка",
+  "Pendant": "Висулка",
+  "Jewellery set": "Комплект",
+  "Other": "Друг вид",
+  "Portfolio": "Портфолио",
+  "Available": "Налично",
+  "Reserved": "Резервирано",
+  "Sold": "Продадено",
+  "Onyx": "Оникс",
+  "Amethyst": "Аметист",
+  "Rose quartz": "Розов кварц",
+  "Tourmaline": "Турмалин",
+  "Fluorite": "Флуорит",
+  "Agate": "Ахат",
+  "Labradorite": "Лабрадорит",
+  "Garnet": "Гранат",
+  "Moonstone": "Лунен камък",
+  "Turquoise": "Тюркоаз",
+  "Aquamarine": "Аквамарин",
+  "Citrine": "Цитрин",
+  "Pearl": "Перла",
+  "Jade": "Нефрит",
+  "Swarovski crystal": "Кристал Swarovski",
+  "Silver 925": "Сребро 925",
+  "Gold": "Злато",
+  "Gold-plated silver": "Позлатено сребро",
+  "Miyuki": "Miyuki",
+  "TOHO": "TOHO",
+  "Jewellery cord": "Шнур за бижута",
+  "Crystal": "Кристал",
+  "Stainless steel": "Неръждаема стомана",
+  "Handwoven beadwork": "Ръчно плетене с мъниста",
+  "Fine beadwork": "Фина изработка с мъниста",
+  "Complex decorative weave": "Сложна декоративна плетка",
+  "Stringing": "Нанизване",
+  "Wire wrapping": "Увиване с тел",
+  "Chain": "Верижка",
+  "Mixed technique": "Смесена техника",
+  "Handcrafted": "Ръчна изработка"
+}
+const bgLabel=v=>Object.hasOwn(adminLabels,v)?adminLabels[v]:v
 const types=['Necklace','Bracelet','Earrings','Ring','Brooch','Pendant','Jewellery set','Other'],statuses=['Portfolio','Available','Reserved','Sold'];
-const fields=[['name','Creation name'],['stones','Gemstones'],['materials','Materials'],['technique','Technique'],['price','Price (EUR)'],['description','Description (EN)']];
-const nav='<p><a href="/admin">Dashboard</a> · <a href="/admin/creations">Existing creations</a> · <a href="/admin/add">Add new creation</a> · <a href="/admin/enquiries">Customer enquiries</a> · <a href="/admin/stats">Statistics</a></p>';
-const options={stones:['Onyx','Amethyst','Rose quartz','Tourmaline','Fluorite','Agate','Labradorite','Garnet','Moonstone','Turquoise','Aquamarine','Citrine','Pearl','Jade','Swarovski crystal'],materials:['Silver 925','Gold','Gold-plated silver','Miyuki','TOHO','Jewellery cord','Crystal','Stainless steel'],technique:['Handwoven beadwork','Fine beadwork','Complex decorative weave','Stringing','Wire wrapping','Chain','Mixed technique','Handcrafted']};function picker(k,l,value){const selected=String(value||'').split(' · ');return '<fieldset><legend>'+l+'</legend>'+options[k].map(v=>'<label style="display:inline-flex;align-items:center;margin:5px 12px 5px 0;gap:6px"><input style="width:auto;margin:0" type="checkbox" name="'+k+'_choice" value="'+esc(v)+'"'+(selected.includes(v)?' checked':'')+'>'+esc(v)+'</label>').join('')+'<label>Other / custom<input name="'+k+'" value="'+esc(selected.filter(v=>!options[k].includes(v)).join(' · '))+'"></label></fieldset>'}const warning='<p>Storage not connected. You can inspect the form, but saving requires the GEMIQUE_DATA binding.</p>';
+const fields=[['name','Име на бижуто'],['stones','Камъни'],['materials','Материали'],['technique','Техника'],['price','Цена в евро'],['description','Описание на английски']];
+const nav='<p><a href="/admin">Начало</a> · <a href="/admin/creations">Моите творения</a> · <a href="/admin/add">Добавяне на творение</a> · <a href="/admin/enquiries">Запитвания от клиенти</a> · <a href="/admin/stats">Статистика</a></p>';
+const options={stones:['Onyx','Amethyst','Rose quartz','Tourmaline','Fluorite','Agate','Labradorite','Garnet','Moonstone','Turquoise','Aquamarine','Citrine','Pearl','Jade','Swarovski crystal'],materials:['Silver 925','Gold','Gold-plated silver','Miyuki','TOHO','Jewellery cord','Crystal','Stainless steel'],technique:['Handwoven beadwork','Fine beadwork','Complex decorative weave','Stringing','Wire wrapping','Chain','Mixed technique','Handcrafted']};function picker(k,l,value){const selected=String(value||'').split(' · ');return '<fieldset><legend>'+l+'</legend>'+options[k].map(v=>'<label style="display:inline-flex;align-items:center;margin:5px 12px 5px 0;gap:6px"><input style="width:auto;margin:0" type="checkbox" name="'+k+'_choice" value="'+esc(v)+'"'+(selected.includes(v)?' checked':'')+'>'+esc(bgLabel(v))+'</label>').join('')+'<label>Друго (въведете ръчно)<input name="'+k+'" value="'+esc(selected.filter(v=>!options[k].includes(v)).join(' · '))+'"></label></fieldset>'}const warning='<p>Няма връзка с хранилището. Можете да разгледате формуляра, но записването е изключено.</p>';
 const responsive=`<style id="gemique-mobile">
 .collection-list{max-width:1080px}
 .collection-list .collection-entry{grid-template-columns:minmax(0,55%) minmax(0,1fr);gap:clamp(16px,3vw,40px);padding:26px 0}
@@ -64,18 +110,18 @@ function gallery(x,bg,img,T,lang){
 function inventory(items,saved){
  const url=x=>'/'+(x.status==='Available'?'available':'creations')+'?piece='+encodeURIComponent(x.id)+'&amp;v='+x.updated
  const row=x=>`<article style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
- ${(x.count||x.photos?.length)?`<img width="100" height="110" style="object-fit:contain" src="/admin/photo?id=${x.id}&i=0&v=${x.updated}">`:'<small>No photo</small>'}
- <div style="flex:1;min-width:180px;overflow-wrap:anywhere"><h3>${esc(x.name||x.type||'GEMIQUE')}</h3>
- <p>${esc(x.status)} ${x.price?' · €'+esc(x.price):''} · ${x.count??x.photos?.length??0} photos</p>
- <a href="/admin/edit?id=${x.id}">Edit</a> · <a href="${url(x)}">View publication ↗</a></div>
- <form style="border:0;padding:0;margin:0" method="post" action="/admin/delete" onsubmit="return confirm('Delete this creation and its photos from the website?')"><input type="hidden" name="id" value="${x.id}"><button>Delete</button></form></article>`
+ ${(x.count||x.photos?.length)?`<img width="100" height="110" style="object-fit:contain" src="/admin/photo?id=${x.id}&i=0&v=${x.updated}">`:'<small>Без снимка</small>'}
+ <div style="flex:1;min-width:180px;overflow-wrap:anywhere"><h3>${esc(x.name||bgLabel(x.type)||'GEMIQUE')}</h3>
+ <p>${esc(bgLabel(x.status))} ${x.price?' · €'+esc(x.price):''} · ${x.count??x.photos?.length??0} снимки</p>
+ <a href="/admin/edit?id=${x.id}">Редактирай</a> · <a href="${url(x)}">Виж в сайта ↗</a></div>
+ <form style="border:0;padding:0;margin:0" method="post" action="/admin/delete" onsubmit="return confirm('Да се изтрият ли това творение и снимките му от сайта?')"><input type="hidden" name="id" value="${x.id}"><button>Изтрий</button></form></article>`
  const hit=items.find(x=>x.id===saved)
- return html(nav+'<h1>Existing creations</h1>'+optimiser(items,saved)+(hit?`<p>Saved · ${esc(hit.name)} · ${hit.count??hit.photos.length} photos · <a href="${url(hit)}">View publication ↗</a></p>`:'')+
- ['Available Exclusives','Our Creations'].map((title,i)=>{
+ return html(nav+'<h1>Моите творения</h1>'+optimiser(items,saved)+(hit?`<p>Запазено · ${esc(hit.name)} · ${hit.count??hit.photos.length} снимки · <a href="${url(hit)}">Виж в сайта ↗</a></p>`:'')+
+ ['Налични бижута','Нашите творения'].map((title,i)=>{
  const list=items.filter(x=>(x.status==='Available')===(i===0))
  return `<section id="${i?'portfolio':'available'}"><h2>${title} (${list.length})</h2>`+[...types,''].map(type=>{
  const group=list.filter(x=>(x.type||'')===type)
- return `<details ${group.length?'open':''}><summary style="cursor:pointer;padding:12px 0;color:#d4b8ea">${type||'Uncategorised'} (${group.length})</summary>${group.map(row).join('')}</details>`
+ return `<details ${group.length?'open':''}><summary style="cursor:pointer;padding:12px 0;color:#d4b8ea">${bgLabel(type)||'Без категория'} (${group.length})</summary>${group.map(row).join('')}</details>`
  }).join('')+'</section>'
  }).join(''))
 }
@@ -94,17 +140,17 @@ const photoScript=String.raw`(function previews(){
  el('primary').replaceChildren();el('extras').replaceChildren()
  pics.forEach((pic,i)=>{
  const box=document.createElement('div'),image=new Image()
- image.src=pic.src;image.alt=i?'Additional photo '+i:'Main photo'
+ image.src=pic.src;image.alt=i?'Допълнителна снимка '+i:'Основна снимка'
  box.append(image)
  function action(title,fn){
  const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=()=>{fn();render()};box.append(b)
  }
- if(i)action('Make main',()=>pics.unshift(...pics.splice(i,1)))
- action('Remove',()=>{pics.splice(i,1);if(pic.file)URL.revokeObjectURL(pic.src)})
+ if(i)action('Задай като основна',()=>pics.unshift(...pics.splice(i,1)))
+ action('Премахни',()=>{pics.splice(i,1);if(pic.file)URL.revokeObjectURL(pic.src)})
  el(i?'extras':'primary').append(box)
  })
- note.textContent=pics.length?pics.length+' / 8 photos · Main photo appears first.':'No photo yet. The first photo becomes the main photo.'
- el('mainLabel').textContent=pics.length?'Replace main photo':'Add main photo'
+ note.textContent=pics.length?pics.length+' / 8 снимки · Основната снимка е първа.':'Все още няма снимки. Първата снимка става основна.'
+ el('mainLabel').textContent=pics.length?'Смени основната снимка':'Добави основна снимка'
  lock(false)
  }
  async function prepare(file){
@@ -128,20 +174,20 @@ const photoScript=String.raw`(function previews(){
  for(const input of [main,more])input.onchange=async()=>{
  const batch=Array.from(input.files);input.value=''
  if(!batch.length||busy)return
- if(input===more&&batch.length+pics.length>8)return alert('Up to 8 photos including the main one.')
- lock(true);note.textContent='Preparing photos…'
+ if(input===more&&batch.length+pics.length>8)return alert('До 8 снимки, включително основната.')
+ lock(true);note.textContent='Подготовка на снимките…'
  try{
  for(const source of batch){
  const file=await prepare(source),pic={file,src:URL.createObjectURL(file)}
  if(input===main){if(pics[0]?.file)URL.revokeObjectURL(pics[0].src);pics[0]=pic}
  else pics.push(pic)
  }
- }catch{alert('Could not read the image. Select JPEG, PNG or WebP. Check the previews before saving.')}
+ }catch{alert('Снимката не може да се отвори. Изберете JPEG, PNG или WebP. Проверете снимките преди запазване.')}
  finally{render()}
  }
  form.onsubmit=async e=>{
  e.preventDefault()
- if(busy||(!pics.length&&!confirm('Publish without a photo?')))return
+ if(busy||(!pics.length&&!confirm('Да се публикува ли без снимка?')))return
  const data=new FormData(form);data.delete('mainUpload');data.delete('extraUploads')
  data.set('expected',String(pics.length))
  original.forEach((pic,i)=>{if(!pics.includes(pic))data.append('remove',String(i))})
@@ -150,41 +196,41 @@ const photoScript=String.raw`(function previews(){
  if(pic.file)data.append('photos',pic.file,pic.file.name)
  data.append('sequence',pic.file?'new'+n++:'old'+pic.old)
  }
- lock(true);save.textContent='Publishing…'
+ lock(true);save.textContent='Публикуване…'
  try{
  const res=await fetch(form.action,{method:'POST',body:data,headers:{Accept:'application/json'}})
  const reply=await res.json()
  if(!res.ok||reply.count!==pics.length||!reply.location)throw Error()
  location.assign(reply.location)
- }catch{lock(false);save.textContent='Save & publish';alert('Save not confirmed. Your selections are still here. Check existing creations in a new tab before retrying.')}
+ }catch{lock(false);save.textContent='Запази и публикувай';alert('Записът не е потвърден. Изборът ви е запазен във формуляра. Проверете „Моите творения“ в нов раздел, преди да опитате отново.')}
  }
- window.onpageshow=()=>{render();save.textContent='Save & publish'}
+ window.onpageshow=()=>{render();save.textContent='Запази и публикувай'}
  render()
 })()`
 function editor(x={},ready=false,category='Portfolio'){
- const select=(key,label,values,current)=>`<label>${label}<select name="${key}">${values.map(v=>`<option value="${esc(v)}" ${current===v?'selected':''}>${esc(v||'—')}</option>`).join('')}</select></label>`
- return html(nav+`<h1>${x.id?'Edit':'Add'} creation</h1>${ready?'':warning}
+ const select=(key,label,values,current)=>`<label>${label}<select name="${key}">${values.map(v=>`<option value="${esc(v)}" ${current===v?'selected':''}>${esc(bgLabel(v)||'—')}</option>`).join('')}</select></label>`
+ return html(nav+`<h1>${x.id?'Редактиране на творение':'Добавяне на творение'}</h1>${ready?'':warning}
  <style>#preview,.existing{display:flex;flex-wrap:wrap;gap:16px}input[type=radio],input[type=checkbox]{display:inline;width:auto}fieldset{margin:12px 0;min-width:0;border:1px solid #55435d}</style>
  <form data-ready="${ready}" method="post" action="/admin/save" enctype="multipart/form-data">
  <input type="hidden" name="id" value="${esc(x.id)}">
- <fieldset><legend>Publish to</legend>
- <label><input type="radio" name="destination" value="portfolio" ${(x.status||category)!=='Available'?'checked':''}> Some of Our Creations · Portfolio</label>
- <div class="portfolioOnly">${select('status','Portfolio status',['Portfolio','Reserved','Sold'],x.status||'Portfolio')}</div>
- <label><input type="radio" name="destination" value="available" ${(x.status||category)==='Available'?'checked':''}> Available Exclusives · For sale</label>
- <div class="saleOnly"><label>Price (EUR, optional)<input type="number" min="0" step="0.01" name="price" value="${esc(x.price)}"></label><small>Buy button · Online payments coming later</small></div>
+ <fieldset><legend>Публикуване в</legend>
+ <label><input type="radio" name="destination" value="portfolio" ${(x.status||category)!=='Available'?'checked':''}> Нашите творения · Портфолио</label>
+ <div class="portfolioOnly">${select('status','Статус в портфолиото',['Portfolio','Reserved','Sold'],x.status||'Portfolio')}</div>
+ <label><input type="radio" name="destination" value="available" ${(x.status||category)==='Available'?'checked':''}> Налични бижута · За продажба</label>
+ <div class="saleOnly"><label>Цена в евро (по избор)<input type="number" min="0" step="0.01" name="price" value="${esc(x.price)}"></label><small>Бутон „Купи“ · Онлайн плащанията предстоят</small></div>
  </fieldset><style>fieldset:has([value="portfolio"]:checked) .saleOnly,fieldset:has([value="available"]:checked) .portfolioOnly{display:none}label:has(input[type=radio]:checked){color:#ebc4ff;font-weight:bold}</style>
- <label>Creation name<input name="name" value="${esc(x.name)}"></label>
- ${select('type','Jewellery', ['',...types],x.type)}
+ <label>Име на бижуто<input name="name" value="${esc(x.name)}"></label>
+ ${select('type','Вид бижу', ['',...types],x.type)}
  ${fields.slice(1,4).map(([k,l])=>picker(k,l,x[k])).join('')}
- <label>Description (EN)<textarea name="description">${esc(x.description)}</textarea></label>
+ <label>Описание на английски<textarea name="description">${esc(x.description)}</textarea></label>
  ${overrideFields(x,esc)}
- <p>Upload once for mobile and desktop. The full photo stays visible. Portrait (4:5) works especially well on phones.</p><fieldset><legend>1 · Main photo</legend>
-<style>#primary img,#extras img{display:block;width:100%;height:145px;object-fit:contain;margin:8px 0}#primary img{height:auto;max-height:70svh}
+ <p>Качете снимката веднъж за телефон и компютър. Тя ще се вижда цялата. За телефон препоръчваме вертикален формат 4:5.</p><fieldset><legend>1 · Основна снимка</legend>
+<style>label:has(input[type=file]){cursor:pointer;display:block;padding:14px;border:1px solid #967ba9;background:#30243c}label:has(input[type=file]:focus-visible){outline:2px solid white}</style><style>#primary img,#extras img{display:block;width:100%;height:145px;object-fit:contain;margin:8px 0}#primary img{height:auto;max-height:70svh}
 @media(max-width:760px){body{padding:14px 10px}main{margin:18px auto}form,section{padding:12px}fieldset{padding:10px}input,textarea,select,button{font-size:16px;min-height:44px}input[type=checkbox],input[type=radio]{min-height:0}#publish{display:block;width:100%;padding:16px;font-weight:bold}#extras{grid-template-columns:repeat(2,minmax(0,1fr))}}#extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}#extras button,#primary button{padding:9px;margin:3px}input:disabled{opacity:.55}summary{font-size:18px}</style>
 <div id="stored" hidden>${(x.photos||[]).map((_,i)=>`<img src="/admin/photo?id=${x.id}&i=${i}&v=${x.updated}">`).join("")}</div>
-<div id="primary"></div><label><span id="mainLabel">Add main photo</span><input id="mainPhoto" name="mainUpload" type="file" accept="image/jpeg,image/png,image/webp"></label></fieldset>
-<fieldset><legend>2 · Additional photos</legend><div id="extras"></div><label>Add more photos<input id="extraPhotos" name="extraUploads" type="file" multiple accept="image/jpeg,image/png,image/webp"></label></fieldset>
-<p id="photoNote" role="status"></p><button id="publish" ${ready?'':'disabled'}>Save &amp; publish</button></form><script>${photoScript}</script>`)
+<div id="primary"></div><label><span id="mainLabel">Добави основна снимка</span><input style="opacity:0;position:absolute;width:1px;height:1px" id="mainPhoto" name="mainUpload" type="file" accept="image/jpeg,image/png,image/webp"></label></fieldset>
+<fieldset><legend>2 · Допълнителни снимки</legend><div id="extras"></div><label>Добави още снимки<input style="opacity:0;position:absolute;width:1px;height:1px" id="extraPhotos" name="extraUploads" type="file" multiple accept="image/jpeg,image/png,image/webp"></label></fieldset>
+<p id="photoNote" role="status"></p><button id="publish" ${ready?'':'disabled'}>Запази и публикувай</button></form><script>${photoScript}</script>`)
 }
 async function photoResponse(db,photo,versioned){
  if(!photo)return new Response('Not found',{status:404})
@@ -355,31 +401,31 @@ async function boutique(req,env,u){
  body=body.replace('</head>',responsive+'</head>')
  return finish(body,state,u,res,machine)
 }
-async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.searchParams.get('id');if(p==='/admin/stats')return totals(db,html,nav,esc);if(p==='/admin/sizes')return saveSizes(req,db,id);if(p==='/admin/enquiries')return inbox(db,u,html,esc,nav);if(p==='/admin/add'&&!['portfolio','available'].includes(u.searchParams.get('category')))return html(nav+'<h1>Add new creation</h1><p>Where should it appear?</p><section><a style="display:block" href="/admin/add?category=portfolio"><h2>Some of Our Creations ↗</h2><p>Portfolio · No public price or Buy button</p></a></section><section><a style="display:block" href="/admin/add?category=available"><h2>Available Exclusives ↗</h2><p>For sale · Price in EUR · Buy button (payments coming later)</p></a></section>')
- if(p==='/admin/add')return editor({},!!db,u.searchParams.get('category')==='available'?'Available':'Portfolio');if(!db)return html(nav+'<h1>Creation management</h1>'+warning);if(p==='/admin/edit'){const x=await db.get('catalog:creation:'+id,'json');return x?editor(x,true):html('Not found',404)}if(p==='/admin/photo'){const x=await db.get('catalog:creation:'+id,'json'),photo=x?.photos?.[Number(u.searchParams.get('i'))];return photoResponse(db,photo,false)}if(p==='/admin/save'&&req.method==='POST'){const f=await req.formData(),oldId=String(f.get('id')||''),old=oldId?await db.get('catalog:creation:'+oldId,'json'):null;if(oldId&&!old)return html('Not found',404);const x={id:old?.id||crypto.randomUUID()};for(const [k] of fields)x[k]=String(f.get(k)||'').trim();for(const k of ['stones','materials','technique'])x[k]=[...f.getAll(k+'_choice'),x[k]].filter(Boolean).join(' · ');x.type=String(f.get('type')||'');x.status=f.get('destination')==='available'?'Available':String(f.get('status')||'Portfolio')
- if((x.type&&!types.includes(x.type))||!statuses.includes(x.status)||(x.price&&(!Number.isFinite(+x.price)||+x.price<0)))return html(nav+'Invalid selection or price',400)
- try{x.translations=overrides(f,old)}catch{return html(nav+"Invalid or duplicate language code",400)}
+async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.searchParams.get('id');if(p==='/admin/stats')return totals(db,html,nav,esc);if(p==='/admin/sizes')return saveSizes(req,db,id);if(p==='/admin/enquiries')return inbox(db,u,html,esc,nav);if(p==='/admin/add'&&!['portfolio','available'].includes(u.searchParams.get('category')))return html(nav+'<h1>Добавяне на творение</h1><p>Къде да се публикува бижуто?</p><section><a style="display:block" href="/admin/add?category=portfolio"><h2>Нашите творения ↗</h2><p>Портфолио без видима цена и бутон „Купи“</p></a></section><section><a style="display:block" href="/admin/add?category=available"><h2>Налични бижута ↗</h2><p>За продажба · Цена в евро · Бутон „Купи“ (онлайн плащанията предстоят)</p></a></section>')
+ if(p==='/admin/add')return editor({},!!db,u.searchParams.get('category')==='available'?'Available':'Portfolio');if(!db)return html(nav+'<h1>Управление на творенията</h1>'+warning);if(p==='/admin/edit'){const x=await db.get('catalog:creation:'+id,'json');return x?editor(x,true):html('Не е намерено',404)}if(p==='/admin/photo'){const x=await db.get('catalog:creation:'+id,'json'),photo=x?.photos?.[Number(u.searchParams.get('i'))];return photoResponse(db,photo,false)}if(p==='/admin/save'&&req.method==='POST'){const f=await req.formData(),oldId=String(f.get('id')||''),old=oldId?await db.get('catalog:creation:'+oldId,'json'):null;if(oldId&&!old)return html('Не е намерено',404);const x={id:old?.id||crypto.randomUUID()};for(const [k] of fields)x[k]=String(f.get(k)||'').trim();for(const k of ['stones','materials','technique'])x[k]=[...f.getAll(k+'_choice'),x[k]].filter(Boolean).join(' · ');x.type=String(f.get('type')||'');x.status=f.get('destination')==='available'?'Available':String(f.get('status')||'Portfolio')
+ if((x.type&&!types.includes(x.type))||!statuses.includes(x.status)||(x.price&&(!Number.isFinite(+x.price)||+x.price<0)))return html(nav+'Невалиден избор или цена',400)
+ try{x.translations=overrides(f,old)}catch{return html(nav+"Невалиден или повтарящ се езиков код",400)}
  preserve(old)
  const photos=(old?.photos||[]).map((photo,i)=>({photo,ref:'old'+i})).filter((_,i)=>!f.getAll('remove').includes(String(i)))
  const primary=f.get('mainUpload')
  const incoming=[primary,...f.getAll('extraUploads')].filter(file=>file?.size)
  if(primary?.size&&photos.length)photos.shift()
  const files=[...incoming,...f.getAll('photos').filter(file=>file.size)]
- if(incoming.length&&files.some(file=>file.size>8388608))return html(nav+'Use photos under 8 MB each.',400)
- if(f.has('expected')&&Number(f.get('expected'))!==files.length+photos.length)return html(nav+'Photo transfer incomplete. Nothing saved. Go back and select photos again.',400)
- if(files.length+photos.length>8||files.some(file=>!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>(incoming.length?8388608:2097152)))return html(nav+'Check photo format, count and size.',400)
+ if(incoming.length&&files.some(file=>file.size>8388608))return html(nav+'Използвайте снимки до 8 МБ всяка.',400)
+ if(f.has('expected')&&Number(f.get('expected'))!==files.length+photos.length)return html(nav+'Качването не завърши. Нищо не е записано. Върнете се и изберете снимките отново.',400)
+ if(files.length+photos.length>8||files.some(file=>!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>(incoming.length?8388608:2097152)))return html(nav+'Проверете формата, броя и размера на снимките.',400)
  for(const [i,file] of files.entries()){
  const key='image:'+crypto.randomUUID()
  const bytes=await file.arrayBuffer()
- if(!bytes.byteLength) return html('Empty image',400)
+ if(!bytes.byteLength) return html('Празен файл',400)
  await db.put(key,bytes)
- if((await db.get(key,'arrayBuffer'))?.byteLength!==bytes.byteLength)throw Error('Image transfer failed')
+ if((await db.get(key,'arrayBuffer'))?.byteLength!==bytes.byteLength)throw Error('Неуспешно качване на снимка')
  photos.push({ref:'new'+i,photo:{key,type:file.type}})
  }
  const order=f.getAll('sequence')
  if(order.length){
  const byRef=new Map(photos.map(p=>[p.ref,p]))
- if(order.length!==photos.length||new Set(order).size!==photos.length||order.some(k=>!byRef.has(k)))return html('Invalid photo order',400)
+ if(order.length!==photos.length||new Set(order).size!==photos.length||order.some(k=>!byRef.has(k)))return html('Невалиден ред на снимките',400)
  photos.splice(0,photos.length,...order.map(k=>byRef.get(k)))
  }
  const chosen=photos.findIndex(p=>p.ref===(primary?.size?'new0':f.get('cover')))
@@ -400,7 +446,7 @@ async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.sea
  items.sort((a,b)=>b.updated-a.updated)
  if(saved&&items.some(x=>x.id===saved)){const fresh=await db.get('catalog:creation:'+saved,'json');if(fresh)items=items.map(x=>x.id===saved?fresh:x)}
  return inventory(items,saved)}
- return html('<h1>GEMIQUE</h1><p>Administration · V0.45</p><section><a style="display:block;text-decoration:none" href="/admin/creations"><h2>Existing creations ↗</h2><p>Browse categories · Edit · Delete</p></a></section><section><a style="display:block;text-decoration:none" href="/admin/add"><h2>Add new creation ↗</h2><p>Our Creations · Available Exclusives</p></a></section><section><a href="/admin/enquiries"><h2>Customer enquiries ↗</h2></a><p>Contact · Jewellery · Private Atelier</p><a href="/admin/stats">Statistics ↗</a></section><a href="/">Return to boutique</a><form method="post" action="/admin/logout"><button>Sign out</button></form>')}
-export default{async fetch(req,env){const u=new URL(req.url);if(!(u.pathname==='/admin'||u.pathname.startsWith('/admin/')))return boutique(req,env,u);if(!env.ADMIN_PASSWORD||!env.ADMIN_SESSION_SECRET)return login('Administrator access is awaiting server configuration.');if(u.pathname==='/admin/login'&&req.method==='POST'){const f=await req.formData();if(f.get('username')!=='gemique'||!eq(String(f.get('password')||''),env.ADMIN_PASSWORD))return login('Incorrect username or password.');const token=String(Date.now()+28800000)+'.'+crypto.randomUUID();return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin='+token+'.'+await sign(token,env.ADMIN_SESSION_SECRET)+'; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=28800','Cache-Control':'no-store'}})}if(u.pathname==='/admin/logout'&&req.method==='POST')return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin=; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0'}});const cookie=(req.headers.get('Cookie')||'').match(/(?:^|; )gemique_admin=([^;]+)/)?.[1]||'';const parts=cookie.split('.');if(parts.length!==3||Number(parts[0])<Date.now()||!eq(parts[2],await sign(parts.slice(0,2).join('.'),env.ADMIN_SESSION_SECRET)))return login();try{return await manage(req,env,u)}catch{return html(nav+'<p>Storage error. Check saved creations before retrying.</p>',503)}}};
+ return html('<h1>GEMIQUE</h1><p>Администрация</p><section><a style="display:block;text-decoration:none" href="/admin/creations"><h2>Моите творения ↗</h2><p>Преглед по категории · Редактиране · Изтриване</p></a></section><section><a style="display:block;text-decoration:none" href="/admin/add"><h2>Добавяне на творение ↗</h2><p>Нашите творения · Налични бижута</p></a></section><section><a href="/admin/enquiries"><h2>Запитвания от клиенти ↗</h2></a><p>Контакти · Бижута · Частно ателие</p><a href="/admin/stats">Статистика ↗</a></section><a href="/">Към сайта</a><form method="post" action="/admin/logout"><button>Изход</button></form>')}
+export default{async fetch(req,env){const u=new URL(req.url);if(!(u.pathname==='/admin'||u.pathname.startsWith('/admin/')))return boutique(req,env,u);if(!env.ADMIN_PASSWORD||!env.ADMIN_SESSION_SECRET)return login('Администраторският достъп още не е настроен.');if(u.pathname==='/admin/login'&&req.method==='POST'){const f=await req.formData();if(f.get('username')!=='gemique'||!eq(String(f.get('password')||''),env.ADMIN_PASSWORD))return login('Грешно потребителско име или парола.');const token=String(Date.now()+28800000)+'.'+crypto.randomUUID();return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin='+token+'.'+await sign(token,env.ADMIN_SESSION_SECRET)+'; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=28800','Cache-Control':'no-store'}})}if(u.pathname==='/admin/logout'&&req.method==='POST')return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin=; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0'}});const cookie=(req.headers.get('Cookie')||'').match(/(?:^|; )gemique_admin=([^;]+)/)?.[1]||'';const parts=cookie.split('.');if(parts.length!==3||Number(parts[0])<Date.now()||!eq(parts[2],await sign(parts.slice(0,2).join('.'),env.ADMIN_SESSION_SECRET)))return login();try{return await manage(req,env,u)}catch{return html(nav+'<p>Грешка при запис или четене. Проверете запазените творения, преди да опитате отново.</p>',503)}}};
 
 

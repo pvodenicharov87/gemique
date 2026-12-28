@@ -47,7 +47,7 @@ async function resize(jobs,auto){
     const data=new FormData()
     data.set('v',v)
     for(let i=0;i<count;i++){
-     btn.textContent='Optimising photos… '+(i+1)+' / '+count
+     btn.textContent='Оптимизиране на снимките… '+(i+1)+' / '+count
      const r=await fetch('/admin/photo?id='+id+'&v='+v+'&i='+i)
      if(!r.ok)throw Error()
      const im=await createImageBitmap(await r.blob())
@@ -68,12 +68,12 @@ async function resize(jobs,auto){
     const result=await fetch('/admin/sizes?id='+id,{method:'POST',body:data})
     if(!result.ok||!(await result.json()).every(Boolean))throw Error()
    }
-   btn.textContent='Photos optimised'
-  }catch{btn.disabled=false;btn.textContent='Retry photo optimisation'}
+   btn.textContent='Снимките са оптимизирани'
+  }catch{btn.disabled=false;btn.textContent='Опитай отново да оптимизираш снимките'}
  }
  if(auto)btn.click()
 }
 export function optimiser(items,saved){
  const jobs=items.filter(x=>!saved||x.id===saved).map(x=>[x.id,x.updated,x.count??x.photos?.length]).filter(j=>j[2])
- return jobs.length?'<button id="resize" type="button">Optimise photos for mobile</button><script>('+resize+')('+JSON.stringify(jobs).replaceAll('<','\\u003c')+','+!!saved+')</script>':''
+ return jobs.length?'<button id="resize" type="button">Оптимизирай снимките за телефон</button><script>('+resize+')('+JSON.stringify(jobs).replaceAll('<','\\u003c')+','+!!saved+')</script>':''
 }

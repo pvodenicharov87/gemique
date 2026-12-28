@@ -100,7 +100,7 @@ export async function products(items,lang,env,detail){
 export function overrideFields(x,esc){
  const rows=Object.entries(x.translations||{})
  rows.push(['',''])
- return '<details><summary>Manual description translations (optional)</summary><p>Use a language code such as bg, fr or nl. Clear a translation to restore automatic translation. Review overrides after changing English.</p>'+rows.map(([code,value])=>'<label>Language code<input name="locale" maxlength="24" value="'+esc(code)+'"></label><label>Translation<textarea name="override">'+esc(value)+'</textarea></label>').join('')+'</details>'
+ return '<details><summary>Ръчни преводи на описанието (по избор)</summary><p>Въведете езиков код, например bg, fr или nl. Изтрийте текста на превода, за да възстановите автоматичния превод. След промяна на английското описание прегледайте и ръчните преводи.</p>'+rows.map(([code,value])=>'<label>Езиков код<input name="locale" maxlength="24" value="'+esc(code)+'"></label><label>Превод<textarea name="override">'+esc(value)+'</textarea></label>').join('')+'</details>'
 }
 export function overrides(f,old){
  if(!f.has('locale'))return old?.translations||{}

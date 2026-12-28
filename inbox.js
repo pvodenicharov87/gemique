@@ -1,6 +1,6 @@
 import {track} from './events.js'
 import {notification,languageName} from './mail-bg.js'
-const subjects={general:'General enquiry',piece:'Creation',purchase:'Availability and purchase',bespoke:'Bespoke',delivery:'Delivery and care',atelier:'Private Atelier'}
+const subjects={general:'Общо запитване',piece:'Запитване за бижу',purchase:'Наличност и покупка',bespoke:'Бижу по поръчка',delivery:'Доставка и грижа за бижуто',atelier:'Частно ателие'}
 const uuid=/^[a-f0-9-]{36}$/
 const ttl=90*86400
 export async function receive(req,env,sign){
@@ -66,23 +66,23 @@ export async function inbox(db,u,html,esc,nav){
  const id=u.searchParams.get('id')
  const root='inquiry:'
  if(id){
-  if(!/^\d{13}-[a-f0-9-]{36}$/.test(id))return html('Not found',404)
+  if(!/^\d{13}-[a-f0-9-]{36}$/.test(id))return html('Не е намерено',404)
   const r=await db.get(root+id,'json')
-  if(!r)return html('Not found',404)
+  if(!r)return html('Не е намерено',404)
   if(u.searchParams.has('photo')){
    const i=u.searchParams.get('photo')
-   if(!/^[0-3]$/.test(i)||!r.photos[i])return html('Not found',404)
+   if(!/^[0-3]$/.test(i)||!r.photos[i])return html('Не е намерено',404)
    const file=await db.get('inquiry-file:'+id+':'+i,'arrayBuffer')
-   return file?new Response(file,{headers:{'Content-Type':r.photos[i],'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox"}}):html('Not found',404)
+   return file?new Response(file,{headers:{'Content-Type':r.photos[i],'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox"}}):html('Не е намерено',404)
   }
-  return html(nav+`<section style="overflow-wrap:anywhere"><p>${esc(r.reference||"")}</p><h2>${subjects[r.subject]}</h2><p>${new Date(r.created).toLocaleString('en-GB',{timeZone:'Europe/Brussels'})} · ${esc(r.language)}</p><p>Email: ${esc(await db.get("notice:"+id)||"No status")}</p><h3>${esc(r.name)}</h3><a href="mailto:${encodeURIComponent(r.email).replace('%40','@')}">${esc(r.email)}</a><p>${esc(r.address)}</p><p>${esc(r.phone)}</p>${r.product?'<strong>'+esc(r.product.name)+' · '+esc(r.product.id)+'</strong>':''}<p style="white-space:pre-wrap">${esc(r.message)}</p>${r.photos.map((_,i)=>'<a href="?id='+id+'&amp;photo='+i+'"><img style="max-width:100%" src="?id='+id+'&amp;photo='+i+'" alt="Reference '+(i+1)+'"></a>').join('')}</section>`)
+  return html(nav+`<section style="overflow-wrap:anywhere"><p>${esc(r.reference||"")}</p><h2>${subjects[r.subject]}</h2><p>${new Date(r.created).toLocaleString('bg-BG',{timeZone:'Europe/Brussels'})} · ${esc(languageName(r.language))}</p><p>Имейл: ${(await db.get("notice:"+id))==="Accepted by email service"?"Приет от пощенската услуга":"Няма потвърждение за изпращане"}</p><h3>${esc(r.name)}</h3><a href="mailto:${encodeURIComponent(r.email).replace('%40','@')}">${esc(r.email)}</a><p>${esc(r.address)}</p><p>${esc(r.phone)}</p>${r.product?'<strong>'+esc(r.product.name)+' · '+esc(r.product.id)+'</strong>':''}<p style="white-space:pre-wrap">${esc(r.message)}</p>${r.photos.map((_,i)=>'<a href="?id='+id+'&amp;photo='+i+'"><img style="max-width:100%" src="?id='+id+'&amp;photo='+i+'" alt="Примерна снимка '+(i+1)+'"></a>').join('')}</section>`)
  }
  const page=await db.list({prefix:root,limit:20,cursor:u.searchParams.get('cursor')||undefined})
  const rows=await Promise.all(page.keys.map(async k=>{
  const r=await db.get(k.name,'json')
- return r?'<section style="overflow-wrap:anywhere"><a href="?id='+k.name.slice(root.length)+'">'+esc(r.reference||'')+' '+esc(r.name)+' · '+subjects[r.subject]+' ↗</a><p>'+new Date(r.created).toLocaleString('en-GB',{timeZone:'Europe/Brussels'})+' · '+esc(r.product?.name||'')+'</p>'+esc(r.message.slice(0,150))+'</section>':''
+ return r?'<section style="overflow-wrap:anywhere"><a href="?id='+k.name.slice(root.length)+'">'+esc(r.reference||'')+' '+esc(r.name)+' · '+subjects[r.subject]+' ↗</a><p>'+new Date(r.created).toLocaleString('bg-BG',{timeZone:'Europe/Brussels'})+' · '+esc(r.product?.name||'')+'</p>'+esc(r.message.slice(0,150))+'</section>':''
  }))
- return html(nav+'<h1>Customer enquiries</h1><p>Stored for 90 days · Brussels time</p>'+(rows.join('')||'No enquiries yet.')+(page.list_complete?'':'<a href="?cursor='+encodeURIComponent(page.cursor)+'">Older enquiries →</a>'))
+ return html(nav+'<h1>Запитвания от клиенти</h1><p>Съхранение до 90 дни · Часова зона Брюксел</p>'+(rows.join('')||'Все още няма запитвания.')+(page.list_complete?'':'<a href="?cursor='+encodeURIComponent(page.cursor)+'">По-стари запитвания →</a>'))
 }
 
 
