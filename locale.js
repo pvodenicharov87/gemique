@@ -1,3 +1,5 @@
+import {track,observe} from './events.js'
+import {privacy} from './privacy.js'
 import {enhance} from './boutique.js'
 import {editions} from './editions.js'
 import {localCopy} from './atelier-copy.js'
@@ -218,7 +220,9 @@ export function finish(body,state,u,res,machine){
  const head='<script>('+detect+')('+safeJSON(list.map(x=>x[0]))+')</script><link rel="canonical" href="'+escape(canonical(lang))+'">'+links+'<link rel="alternate" hreflang="x-default" href="'+escape(canonical('en'))+'">'
  body=metadata(enhance(body,route,state),lang,route,state.piece,escape,category,canonical(lang),state.related,state.emptyMeta)
  const css='<style>#locale-open,#locales button{border:0;background:none;color:#eee0fc;letter-spacing:1px;cursor:pointer;min-height:44px;padding:4px;font:13px Arial}#locales{width:min(360px,86vw);padding:0;background:#110e16;color:#f4edf9;border:1px solid #55435d;border-radius:12px;max-height:85dvh}#locales::backdrop{background:#050308bb}#locales article{padding:18px}#locales button{float:right;font-size:23px;width:44px}#locales h2{font:23px Georgia;margin:9px 0 18px}#locales input{font:16px Arial;color:white;background:#211927;border:1px solid #594461;padding:12px;width:100%;box-sizing:border-box}#locales section{display:block;overflow:auto;max-height:51dvh;padding:0;margin:8px 0 0;min-height:0}#locales a:not([hidden]){display:block;text-align:start;padding:13px;font:16px Georgia;color:#eee4f3;text-decoration:none}#locales a:hover,#locales a[aria-current]{background:#35273e}#locales a:nth-child(7){border-bottom:1px solid #61486d}#slides{direction:ltr}html[lang] nav a{white-space:normal;overflow-wrap:anywhere}</style>'
- const menu='<div class="languages"><button type="button" id="locale-open" aria-haspopup="dialog" aria-label="'+escape(bg?'Език':t('All languages'))+'">◎ '+lang.toUpperCase()+' ▾</button></div>'
+ body=observe(privacy(body,lang,route),route)
+ track('view',route,category,state.piece?.id||u.searchParams.get('id'))
+ const menu='<div class="languages"><button type="button" id="locale-open" aria-haspopup="dialog" aria-label="'+escape(lang.toUpperCase()+' – '+(bg?'Всички езици':t('All languages')))+'">◎ '+lang.toUpperCase()+' ▾</button></div>'
  const dialog='<dialog id="locales"><article><button type="button" aria-label="'+escape(t('Close'))+'">×</button><h2>'+escape(bg?'Всички езици':t('All languages'))+'</h2><input type="search" aria-label="Language" placeholder="'+escape(bg?'Търсене на език':t('Search languages'))+'"><section></section></article></dialog><script>('+selectLanguage+')('+safeJSON(list)+','+safeJSON(lang)+')</script>'
  body=body.replace(/<html lang="[^"]+"/,'<html lang="'+(machine&&!bg?lang+'-x-mtfrom-en':lang)+'" dir="'+(rtl?'rtl':'ltr')+'"')
  .replace(/<div class="languages"[^>]*>.*?<\/div>/,()=>menu)
@@ -241,7 +245,7 @@ export function finish(body,state,u,res,machine){
  for(const h of ['content-length','content-encoding','etag','last-modified'])headers.delete(h)
  headers.set('Cache-Control','no-store')
  headers.set('Content-Language',lang)
- if(!core.includes(lang)||unavailable)headers.set('X-Robots-Tag','noindex,follow')
+ if(route==='/privacy'||!core.includes(lang)||unavailable)headers.set('X-Robots-Tag','noindex,follow')
  return new Response(body,{headers,status:unavailable&&core.includes(u.searchParams.get('lang'))?503:200})
 }
 

@@ -1,4 +1,11 @@
 // Home caption, search snippets, edition line. Preserve existing layout and headings.
+export const artistLine={
+ nl:'Galline is de ontwerpster achter GEMIQUE. Ze maakt elk juweel met de hand in België.',
+ en:'Galline is the artist behind GEMIQUE. She makes every piece by hand in Belgium.',
+ de:'Galline ist die Künstlerin hinter GEMIQUE. Sie fertigt jedes Schmuckstück in Belgien von Hand.',
+ fr:'Galline est la créatrice de GEMIQUE. Elle façonne chaque bijou à la main en Belgique.',
+ bg:'Galline е авторката зад GEMIQUE. Тя изработва всяко бижу на ръка в Белгия.'
+}
 export const signature={
  nl:{
  caption:'Draagbare kunst uit België',
@@ -41,3 +48,4 @@ export const signature={
  line:'1/1 · Ръчна изработка от Galline'
  }
 }
+

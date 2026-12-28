@@ -133,6 +133,13 @@ function render(){
  }
  q('#atelier-guidance').textContent=step===byColour?L.pick:guidance[step]
  q('#step-label').textContent=L.step+' '+(index+1)+' '+L.of+' '+steps.length
+ progress.setAttribute('role','progressbar')
+ progress.setAttribute('aria-valuemin','1')
+ progress.setAttribute('aria-valuemax',steps.length)
+ progress.setAttribute('aria-valuenow',index+1)
+ progress.setAttribute('aria-valuetext',q('#step-label').textContent)
+ const note=q('.atelier-note')
+ if(note)note.hidden=step!==3
  title.textContent=step===byColour?L.suggest:L.titles[step]
  progress.innerHTML=Array.from({length:steps.length},(_,i)=>'<span class="'+(i<=index?'active':'')+'"></span>').join('')
  c.replaceChildren()

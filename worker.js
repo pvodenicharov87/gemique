@@ -1,3 +1,4 @@
+import {activity,totals} from './events.js'
 import {loadSizes,variant,dimensions,saveSizes,optimiser} from './sizes.js'
 import {icon} from './icon.js'
 import {T as necklace,S as setId} from './atelier-copy.js'
@@ -10,11 +11,11 @@ import {salon,validCategory,kind} from './salon.js'
 import {prepare} from './contact.js'
 import {receive,inbox} from './inbox.js'
 import {page,products,finish,overrideFields,overrides} from './locale.js'
-const enc=new TextEncoder();const html=(body,status=200,headers={})=>new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GEMIQUE · Administration</title><style>body{background:#100d13;color:#e5dce9;font:16px Georgia,serif;margin:0;padding:32px 18px}main{max-width:760px;margin:6vh auto}h1{letter-spacing:.13em;color:#e2dce6}small,p{color:#c3a9dc}form,section{border:1px solid #55435d;padding:24px;margin:20px 0}label{display:block;margin:16px 0}input,select,textarea{display:block;width:100%;box-sizing:border-box;padding:12px;background:#19121f;color:white;border:1px solid #705781;margin-top:8px}textarea{min-height:110px}button:disabled{opacity:.45}button,a{color:#e5dce9}button{background:#392644;border:1px solid #a68bb8;padding:12px 20px;cursor:pointer}article{border-bottom:1px solid #55435d;padding:16px 0}</style><main><small>GEMIQUE · PRIVATE ADMINISTRATION</small>'+body+'</main></html>',{status,headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow',...headers}});async function sign(value,key){const k=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(value))),b=>b.toString(16).padStart(2,'0')).join('')}function eq(a,b){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}const login=(msg='')=>html('<h1>GEMIQUE</h1><p>Administrator access · V0.31</p><form method="post" action="/admin/login"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button><p>'+msg+'</p></form><section><a href="/admin/enquiries"><h2>Customer enquiries ↗</h2></a><p>Contact · Jewellery · Private Atelier</p></section><a href="/">Return to boutique</a>');
+const enc=new TextEncoder();const html=(body,status=200,headers={})=>new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GEMIQUE · Administration</title><style>body{background:#100d13;color:#e5dce9;font:16px Georgia,serif;margin:0;padding:32px 18px}main{max-width:760px;margin:6vh auto}h1{letter-spacing:.13em;color:#e2dce6}small,p{color:#c3a9dc}form,section{border:1px solid #55435d;padding:24px;margin:20px 0}label{display:block;margin:16px 0}input,select,textarea{display:block;width:100%;box-sizing:border-box;padding:12px;background:#19121f;color:white;border:1px solid #705781;margin-top:8px}textarea{min-height:110px}button:disabled{opacity:.45}button,a{color:#e5dce9}button{background:#392644;border:1px solid #a68bb8;padding:12px 20px;cursor:pointer}article{border-bottom:1px solid #55435d;padding:16px 0}</style><main><small>GEMIQUE · PRIVATE ADMINISTRATION</small>'+body+'</main></html>',{status,headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow',...headers}});async function sign(value,key){const k=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(value))),b=>b.toString(16).padStart(2,'0')).join('')}function eq(a,b){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}const login=(msg='')=>html('<h1>GEMIQUE</h1><p>Administrator access · V0.31</p><form method="post" action="/admin/login"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button><p>'+msg+'</p></form><section><a href="/admin/enquiries"><h2>Customer enquiries ↗</h2></a><p>Contact · Jewellery · Private Atelier</p><a href="/admin/stats">Statistics ↗</a></section><a href="/">Return to boutique</a>');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const types=['Necklace','Bracelet','Earrings','Ring','Brooch','Pendant','Jewellery set','Other'],statuses=['Portfolio','Available','Reserved','Sold'];
 const fields=[['name','Creation name'],['stones','Gemstones'],['materials','Materials'],['technique','Technique'],['price','Price (EUR)'],['description','Description (EN)']];
-const nav='<p><a href="/admin">Dashboard</a> · <a href="/admin/creations">Existing creations</a> · <a href="/admin/add">Add new creation</a> · <a href="/admin/enquiries">Customer enquiries</a></p>';
+const nav='<p><a href="/admin">Dashboard</a> · <a href="/admin/creations">Existing creations</a> · <a href="/admin/add">Add new creation</a> · <a href="/admin/enquiries">Customer enquiries</a> · <a href="/admin/stats">Statistics</a></p>';
 const options={stones:['Onyx','Amethyst','Rose quartz','Tourmaline','Fluorite','Agate','Labradorite','Garnet','Moonstone','Turquoise','Aquamarine','Citrine','Pearl','Jade','Swarovski crystal'],materials:['Silver 925','Gold','Gold-plated silver','Miyuki','TOHO','Jewellery cord','Crystal','Stainless steel'],technique:['Handwoven beadwork','Fine beadwork','Complex decorative weave','Stringing','Wire wrapping','Chain','Mixed technique','Handcrafted']};function picker(k,l,value){const selected=String(value||'').split(' · ');return '<fieldset><legend>'+l+'</legend>'+options[k].map(v=>'<label style="display:inline-flex;align-items:center;margin:5px 12px 5px 0;gap:6px"><input style="width:auto;margin:0" type="checkbox" name="'+k+'_choice" value="'+esc(v)+'"'+(selected.includes(v)?' checked':'')+'>'+esc(v)+'</label>').join('')+'<label>Other / custom<input name="'+k+'" value="'+esc(selected.filter(v=>!options[k].includes(v)).join(' · '))+'"></label></fieldset>'}const warning='<p>Storage not connected. You can inspect the form, but saving requires the GEMIQUE_DATA binding.</p>';
 const responsive=`<style id="gemique-mobile">
 .collection-list{max-width:1080px}
@@ -208,12 +209,13 @@ async function boutique(req,env,u){
   if(oldPiece)u.searchParams.set('piece',setId)
   return Response.redirect(u.href,['GET','HEAD'].includes(req.method)?301:308)
  }
+ if(u.pathname.startsWith('/activity/'))return activity(req,u)
  if(u.pathname==='/favicon.ico')return icon()
- if(req.method==='HEAD'&&/^\/(?:artist|philosophy|contact|available|creations|atelier)?$/.test(route)){
+ if(req.method==='HEAD'&&/^\/(?:artist|philosophy|privacy|contact|available|creations|atelier)?$/.test(route)){
   const r=await boutique(new Request(req.url,{headers:req.headers}),env,u)
   return new Response(null,{status:r.status,headers:r.headers})
  }
- if(req.method==='GET'&&/^\/(?:artist|philosophy|contact|available|creations|atelier)?$/.test(route)){
+ if(req.method==='GET'&&/^\/(?:artist|philosophy|privacy|contact|available|creations|atelier)?$/.test(route)){
   const requested=u.searchParams.get('lang')
   const lang=match?.[1]||(core.includes(requested)?requested:'en')
   const target=prefix(lang)+route
@@ -272,9 +274,22 @@ async function boutique(req,env,u){
  }
  const contact=path==='/contact'||path==='/bg/contact'
  if(contact&&req.method==='POST')return receive(req,env,sign)
- const res=await env.ASSETS.fetch(contact?new Request(u.origin+(bg?'/bg':'')+'/artist',{method:req.method}):req)
- if(res.status!==200||req.method!=='GET'||!/^\/(bg\/)?((index|contact|philosophy|artist|atelier|available|creations)(\.html)?\/?)?$/.test(path))return res
+ const res=await env.ASSETS.fetch((contact||route==='/privacy')?new Request(u.origin+(bg?'/bg':'')+'/artist',{method:req.method}):req)
+ if(res.status!==200||req.method!=='GET'||!/^\/(bg\/)?((index|privacy|contact|philosophy|artist|atelier|available|creations)(\.html)?\/?)?$/.test(path))return res
  const state=await page(prepare(await res.text(),path,bg,contact),env,u)
+ if(route==='/'&&db){
+  let cursor
+  try{
+   do{
+    const batch=await db.list({prefix:'catalog:creation:',cursor})
+    for(const k of batch.keys){
+     if(!k.name.endsWith(necklace)&&(k.metadata||await db.get(k.name,'json'))?.status==='Available'){state.stock=true;break}
+    }
+    cursor=batch.list_complete?null:batch.cursor
+   }while(cursor&&!state.stock)
+   state.stock??=false
+  }catch{console.warn('Availability unavailable')}
+ }
  const {lang,t}=state,T=v=>esc(t(v))
  if(contact&&db){
   const piece=u.searchParams.get('piece')||''
@@ -340,7 +355,7 @@ async function boutique(req,env,u){
  body=body.replace('</head>',responsive+'</head>')
  return finish(body,state,u,res,machine)
 }
-async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.searchParams.get('id');if(p==='/admin/sizes')return saveSizes(req,db,id);if(p==='/admin/enquiries')return inbox(db,u,html,esc,nav);if(p==='/admin/add'&&!['portfolio','available'].includes(u.searchParams.get('category')))return html(nav+'<h1>Add new creation</h1><p>Where should it appear?</p><section><a style="display:block" href="/admin/add?category=portfolio"><h2>Some of Our Creations ↗</h2><p>Portfolio · No public price or Buy button</p></a></section><section><a style="display:block" href="/admin/add?category=available"><h2>Available Exclusives ↗</h2><p>For sale · Price in EUR · Buy button (payments coming later)</p></a></section>')
+async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.searchParams.get('id');if(p==='/admin/stats')return totals(db,html,nav,esc);if(p==='/admin/sizes')return saveSizes(req,db,id);if(p==='/admin/enquiries')return inbox(db,u,html,esc,nav);if(p==='/admin/add'&&!['portfolio','available'].includes(u.searchParams.get('category')))return html(nav+'<h1>Add new creation</h1><p>Where should it appear?</p><section><a style="display:block" href="/admin/add?category=portfolio"><h2>Some of Our Creations ↗</h2><p>Portfolio · No public price or Buy button</p></a></section><section><a style="display:block" href="/admin/add?category=available"><h2>Available Exclusives ↗</h2><p>For sale · Price in EUR · Buy button (payments coming later)</p></a></section>')
  if(p==='/admin/add')return editor({},!!db,u.searchParams.get('category')==='available'?'Available':'Portfolio');if(!db)return html(nav+'<h1>Creation management</h1>'+warning);if(p==='/admin/edit'){const x=await db.get('catalog:creation:'+id,'json');return x?editor(x,true):html('Not found',404)}if(p==='/admin/photo'){const x=await db.get('catalog:creation:'+id,'json'),photo=x?.photos?.[Number(u.searchParams.get('i'))];return photoResponse(db,photo,false)}if(p==='/admin/save'&&req.method==='POST'){const f=await req.formData(),oldId=String(f.get('id')||''),old=oldId?await db.get('catalog:creation:'+oldId,'json'):null;if(oldId&&!old)return html('Not found',404);const x={id:old?.id||crypto.randomUUID()};for(const [k] of fields)x[k]=String(f.get(k)||'').trim();for(const k of ['stones','materials','technique'])x[k]=[...f.getAll(k+'_choice'),x[k]].filter(Boolean).join(' · ');x.type=String(f.get('type')||'');x.status=f.get('destination')==='available'?'Available':String(f.get('status')||'Portfolio')
  if((x.type&&!types.includes(x.type))||!statuses.includes(x.status)||(x.price&&(!Number.isFinite(+x.price)||+x.price<0)))return html(nav+'Invalid selection or price',400)
  try{x.translations=overrides(f,old)}catch{return html(nav+"Invalid or duplicate language code",400)}
@@ -385,7 +400,7 @@ async function manage(req,env,u){const db=env.GEMIQUE_DATA,p=u.pathname,id=u.sea
  items.sort((a,b)=>b.updated-a.updated)
  if(saved&&items.some(x=>x.id===saved)){const fresh=await db.get('catalog:creation:'+saved,'json');if(fresh)items=items.map(x=>x.id===saved?fresh:x)}
  return inventory(items,saved)}
- return html('<h1>GEMIQUE</h1><p>Administration · V0.45</p><section><a style="display:block;text-decoration:none" href="/admin/creations"><h2>Existing creations ↗</h2><p>Browse categories · Edit · Delete</p></a></section><section><a style="display:block;text-decoration:none" href="/admin/add"><h2>Add new creation ↗</h2><p>Our Creations · Available Exclusives</p></a></section><section><a href="/admin/enquiries"><h2>Customer enquiries ↗</h2></a><p>Contact · Jewellery · Private Atelier</p></section><a href="/">Return to boutique</a><form method="post" action="/admin/logout"><button>Sign out</button></form>')}
+ return html('<h1>GEMIQUE</h1><p>Administration · V0.45</p><section><a style="display:block;text-decoration:none" href="/admin/creations"><h2>Existing creations ↗</h2><p>Browse categories · Edit · Delete</p></a></section><section><a style="display:block;text-decoration:none" href="/admin/add"><h2>Add new creation ↗</h2><p>Our Creations · Available Exclusives</p></a></section><section><a href="/admin/enquiries"><h2>Customer enquiries ↗</h2></a><p>Contact · Jewellery · Private Atelier</p><a href="/admin/stats">Statistics ↗</a></section><a href="/">Return to boutique</a><form method="post" action="/admin/logout"><button>Sign out</button></form>')}
 export default{async fetch(req,env){const u=new URL(req.url);if(!(u.pathname==='/admin'||u.pathname.startsWith('/admin/')))return boutique(req,env,u);if(!env.ADMIN_PASSWORD||!env.ADMIN_SESSION_SECRET)return login('Administrator access is awaiting server configuration.');if(u.pathname==='/admin/login'&&req.method==='POST'){const f=await req.formData();if(f.get('username')!=='gemique'||!eq(String(f.get('password')||''),env.ADMIN_PASSWORD))return login('Incorrect username or password.');const token=String(Date.now()+28800000)+'.'+crypto.randomUUID();return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin='+token+'.'+await sign(token,env.ADMIN_SESSION_SECRET)+'; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=28800','Cache-Control':'no-store'}})}if(u.pathname==='/admin/logout'&&req.method==='POST')return new Response(null,{status:303,headers:{Location:'/admin','Set-Cookie':'gemique_admin=; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0'}});const cookie=(req.headers.get('Cookie')||'').match(/(?:^|; )gemique_admin=([^;]+)/)?.[1]||'';const parts=cookie.split('.');if(parts.length!==3||Number(parts[0])<Date.now()||!eq(parts[2],await sign(parts.slice(0,2).join('.'),env.ADMIN_SESSION_SECRET)))return login();try{return await manage(req,env,u)}catch{return html(nav+'<p>Storage error. Check saved creations before retrying.</p>',503)}}};
 
 

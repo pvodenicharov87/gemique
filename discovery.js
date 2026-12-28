@@ -1,4 +1,4 @@
-import {signature} from './signature.js'
+import {signature,artistLine} from './signature.js'
 import {trails} from './trails.js'
 import {localCopy} from './atelier-copy.js'
 const root='https://gemique.be'
@@ -39,7 +39,7 @@ export function discover(body,l,route,x,esc,cat,url,row,related){
  const desc=(x?[title+'.',sig.piece,facts||x.description]:group?[group+'.',intro]:[base]).filter(Boolean).join(' ').replace(/\s+/g,' ').trim()
  const brief=desc.length>158?desc.slice(0,155).replace(/\s+\S*$/,'').replace(/[ ·,.;]+$/,'')+'…':desc
  const org={'@type':'Organization','@id':root+'/#organization',name:'GEMIQUE',url:root+'/'}
- const artist={'@type':'Person','@id':root+'/artist#galline',name:'Galline',url:root+'/artist'}
+ const artist={'@type':'Person',affiliation:{'@id':org['@id']},description:artistLine[l]||artistLine.en,'@id':root+'/artist#galline',name:'Galline',url:root+'/artist'}
  const images=x?(x.photos||[]).map((_,i)=>imageURL(x,i)):[]
  const graph=[org,artist]
  const page={'@type':route==='/artist'?'ProfilePage':!x&&['/creations','/available'].includes(route)?'CollectionPage':'WebPage','@id':url+'#page',url,name:title,inLanguage:l,description:brief,publisher:{'@id':org['@id']}}
@@ -63,4 +63,5 @@ export function discover(body,l,route,x,esc,cat,url,row,related){
  if(group)body=body.replace(/(<main class="gm-salon">[\s\S]*?<h1>)[^<]*<\/h1>/,(_,a)=>a+esc(group)+'</h1><p style="font:16px/1.6 Georgia;color:#cec2d4;margin:0 auto 28px;max-width:48ch">'+esc(intro)+'</p>')
  return body.replace(/<title>[^<]*<\/title>/i,()=>'<title>'+esc(title)+' | GEMIQUE</title>').replace(/<meta name="description"[^>]*>/i,()=>'<meta name="description" content="'+esc(brief)+'">').replace('</head>',()=>head+'</head>')
 }
+
 

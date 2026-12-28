@@ -31,7 +31,7 @@ const css=`<style>
 .gm-salon .work:only-child{grid-column:1/-1;width:min(100%,560px);margin:auto}
 .gm-salon .work img{width:100%;height:auto;max-height:68svh;object-fit:contain;display:block;transition:filter .45s}
 .gm-salon .work:hover img{filter:brightness(1.12)}
-.gm-salon h3{margin:15px 0 6px;font-size:26px}
+.gm-salon .work h2,.gm-salon h3{margin:15px 0 6px;font-size:26px}
 .gm-salon .work small{color:#d8badd}
 .gm-salon a:focus-visible{outline:2px solid #dfb5f6;outline-offset:4px}
 @media(max-width:680px){
@@ -77,10 +77,11 @@ export async function salon(body,items,category,img,esc,T,bg,path,db){
   else content+=empty
  }else{
   content=groups.filter(([key])=>category==='all'||category===key).map(([key,xs])=>{
+   const tag=category==='all'?'h3':'h2'
    const works=xs.map((x,i)=>{
     const name=esc(x.name||x.type||'GEMIQUE')
     const status=x.status==='Sold'?(bg?'Продадено':T('Sold')):x.status==='Reserved'?(bg?'Резервирано':T('Reserved')):''
-    return `<a class="work" style="--delay:${Math.min(i,4)*60}ms" href="?piece=${encodeURIComponent(x.id)}">${photo(x)?'<img alt="'+name+' – '+esc(label[key])+'" loading="'+(i?'lazy':'eager')+'" src="'+img(x,0)+'"'+attrs(x)+'>':''}<h3>${name} <span aria-hidden="true">↗</span></h3>${status?'<small>'+status+'</small>':''}</a>`
+    return `<a class="work" style="--delay:${Math.min(i,4)*60}ms" href="?piece=${encodeURIComponent(x.id)}">${photo(x)?'<img alt="'+name+' – '+esc(label[key])+'" loading="'+(i?'lazy':'eager')+'" src="'+img(x,0)+'"'+attrs(x)+'>':''}<${tag}>${name} <span aria-hidden="true">↗</span></${tag}>${status?'<small>'+status+'</small>':''}</a>`
    }).join('')
    return '<section class="group">'+(category==='all'?'<h2>'+label[key]+'</h2>':'')+'<div class="works">'+works+'</div></section>'
   }).join('')||empty

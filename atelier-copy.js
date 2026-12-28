@@ -11,7 +11,7 @@ const captions=[
 ['Handgemaakte halsketting met zwarte onyx','Handmade black onyx necklace','Collier artisanal en onyx noir','Handgefertigte Halskette mit schwarzem Onyx','Ръчно изработено колие с черен оникс']]
 const dutch=[
 'Thalassa dankt haar naam aan het Griekse woord voor zee. Fijne kraaltjes omlijsten het diepblauwe, gefacetteerde hart van de hanger. Aan één kant voegde Galline kleinere blauwe accenten toe. Onderaan bewegen drie blaadjes mee met de halsketting. Eén ervan licht turquoise op.',
-'De diepblauwe hanger van Thalassa is omrand met fijne kraaltjes. Onderaan waaieren drie blaadjes uit, van inktblauw tot turquoise. Galline laat die vormen en kleuren terugkomen in de oorbellen. Zo herken je in beide juwelen dezelfde beweging.',
+'Thalassa dankt haar naam aan het Griekse woord voor zee. De diepblauwe hanger van Thalassa is omrand met fijne kraaltjes. Onderaan waaieren drie blaadjes uit, van inktblauw tot turquoise. Galline laat die vormen en kleuren terugkomen in de oorbellen. Zo herken je in beide juwelen dezelfde beweging.',
 'Een aubade is een lied bij het aanbreken van de dag. Rond de zachtroze kernen weefde Galline rijen framboosrode kraaltjes. Daartussen vangen kleine groepjes doorschijnende kralen het licht. Het ritme van ronde en langwerpige kralen keert terug in zowel de armband als de oorbellen.',
 'Het diepe zwart van de onyx geeft Nocturne haar rustige uitstraling. Galline omrandde elke ovale steen met fijne, handgeweven kraaltjes. De kleine lichtpuntjes in het kralenwerk tekenen de contouren van de stenen af. In het midden hangt een langwerpige ovale steen.']
 const alts=[

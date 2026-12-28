@@ -6,6 +6,7 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
+  "observability": {"enabled": true, "logs": {"enabled": true, "invocation_logs": false}},
   "main": "worker.js",
   "kv_namespaces": [
     {
@@ -21,3 +22,4 @@
     }
   ]
 }
+

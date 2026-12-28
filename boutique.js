@@ -1,3 +1,11 @@
+import {artistLine} from './signature.js'
+const updates={
+ nl:['Binnenkort de eerste beschikbare stukken','We nemen per e-mail contact met je op om je idee te bespreken. Met je aanvraag plaats je geen bestelling.'],
+ en:['Our first available pieces are coming soon','We’ll email you to discuss your idea. Sending an enquiry does not place an order.'],
+ fr:['Nos premières pièces seront bientôt disponibles','Nous vous contacterons par e-mail pour discuter de votre idée. Votre demande ne vaut pas commande.'],
+ de:['Die ersten Stücke sind bald verfügbar','Wir melden uns per E-Mail bei Ihnen, um Ihre Idee zu besprechen. Ihre Anfrage ist keine Bestellung.'],
+ bg:['Очаквайте скоро първите налични бижута','Ще се свържем с вас по имейл, за да обсъдим идеята ви. Изпращането на запитване не е поръчка.']
+}
 const copy={
 nl:[
 'Een juweel op maat, met de hand gemaakt in België',
@@ -53,18 +61,26 @@ export function enhance(body,route,state){
  const c=copy[state.lang]
  body=body.replace(/<a [^>]*href="\/admin"[^>]*>[\s\S]*?<\/a>/g,'').replace(/<footer>GEMIQUE[^<]*<\/footer>/g,'<footer>GEMIQUE</footer>')
  .replace(/<link rel="icon"[^>]*>/,'<link rel="icon" sizes="96x96" href="/favicon.ico">')
+ if(route==='/')body=body.replace(/(<a class="discover-item" href="\/(?:bg\/)?available(?:\.html)?">[\s\S]*?<\/a>)(<a class="discover-item" href="\/(?:bg\/)?atelier(?:\.html)?">[\s\S]*?<\/a>)/,'$2$1')
  if(!c)return body
+ const [soon,after]=updates[state.lang]
+ if(route==='/'&&state.stock===false)body=body.replace(/(<a class="discover-item" href="\/(?:bg\/)?available(?:\.html)?">[\s\S]*?<\/h2><p>)[^<]*/,(_,start)=>start+soon)
+ if(route==='/artist')body=body.replace(/<\/h1>/,'</h1><p style="max-width:45ch;margin:1em auto;line-height:1.6">'+artistLine[state.lang]+'</p>')
  if(route==='/')body=body.replace(/(<a class="discover-item" href="\/(?:bg\/)?atelier(?:\.html)?">[\s\S]*?<\/h2><p>)[^<]*/,(_,start)=>start+c[0])
  if(route==='/available'&&state.empty){
  state.emptyMeta=[c[16],c[12]]
- body=body.replace(/(<h1>)[^<]*<\/h1><p>[^<]*<\/p>/,'<h1>'+c[16]+'</h1>')
+ body=body
+ .replace(/(<h1>)[^<]*<\/h1><p>[^<]*<\/p>/,'<h1>'+c[16]+'</h1>')
  .replace(/<p class="collection-empty">[^<]*<\/p>/,'<div style="max-width:34em;line-height:1.75;margin:2em auto"><p>'+c[12]+'</p><p><a class="gm-link" href="/creations">'+c[13]+'</a></p><p><a class="gm-link" href="/atelier">'+c[14]+'</a></p></div>')
  }
+ body=body.replace('class="atelier-note"','class="atelier-note" hidden')
+ .replace(/(<template id="gm-atelier">[\s\S]*?<form[^>]*>)/,'$1<p style="line-height:1.6">'+after+'</p>')
+ .replace('GEMIQUE · PRIVATE ATELIER',state.lang==='bg'?'GEMIQUE · ЧАСТНО АТЕЛИЕ':'GEMIQUE · PRIVATE ATELIER')
  if(route==='/atelier'){
- const faq=[2,4,6,8,10].map(i=>'<details><summary><h2>'+c[i]+'</h2></summary><p>'+c[i+1]+'</p></details>').join('')
+ const faq=[2,4,6,8,10].map(i=>'<details><summary><h2>'+c[i]+'</h2></summary><p>'+c[i+1]+(i===2?' '+after:'')+'</p></details>').join('')
  body=body.replace(/(<h1>[^<]*<\/h1>)<p>[^<]*<\/p>/,'$1<p style="max-width:48ch;margin:1em auto;line-height:1.6">'+c[1]+'</p>')
  .replace('<h2 id="step-title"></h2>','<h2 id="step-title">'+c[15]+'</h2>')
- .replace('</main>','<section class="atelier-info">'+faq+'</section></main>')
+ .replace('</main>','<section class="atelier-info">'+faq+'<p><a class="gm-link" href="/creations">'+c[13]+' ↗</a></p></section></main>')
  .replace('</head>','<style>.atelier-info{width:min(88%,640px);margin:2em auto 4em;text-align:left;line-height:1.65}.atelier-info details{border-top:1px solid #55435d;padding:1em 0}.atelier-info summary{cursor:pointer;color:#dbc9e7}.atelier-info summary h2{display:inline;font:normal 1.12rem/1.5 Georgia;letter-spacing:normal}.atelier-info p{color:#ddd3df}</style></head>')
  }
  return body

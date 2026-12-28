@@ -69,8 +69,8 @@ document.addEventListener('submit',async e=>{
  if(back)back.disabled=true
  try{
   const res=await fetch('/contact',{method:'POST',body:data,headers:{Accept:'application/json'}})
-  if(!res.ok||!(await res.json()).saved){err.textContent=msg(res.status===413?'size':res.status===429?'limit':'fail');return}
-  f.classList.add('sent');ok.textContent=msg('ok');ok.focus()
+  const result=res.ok?await res.json():null; if(!result?.saved){err.textContent=msg(res.status===413?'size':res.status===429?'limit':'fail');return}
+  f.classList.add('sent');ok.textContent=msg('ok')+(result.reference?' · '+result.reference:'');ok.focus()
  }catch{err.textContent=msg('fail')}
  finally{if(!f.classList.contains('sent')){btn.disabled=false;if(back)back.disabled=false}}
 })
