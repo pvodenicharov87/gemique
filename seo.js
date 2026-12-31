@@ -4,18 +4,18 @@ export const prefix=c=>core.includes(c)&&c!=='en'?'/'+c:''
 const pages=['/','/philosophy','/creations','/atelier','/artist','/contact','/available']
 const copy={
 nl:[
-['Handgemaakte juwelen uit België','Ontdek de unieke juwelen van Galline. Elk stuk wordt in België met de hand gemaakt, van de eerste steen tot de laatste kraal.'],
+['Handgemaakte juwelen met natuurstenen uit België', 'Galline maakt elk juweel met de hand in België. Ontdek haar unieke creaties met natuurstenen of vertel haar welk juweel je op maat wilt laten maken.'],
 ['Onze visie op unieke juwelen','Lees hoe Galline kleur, edelstenen en fijn kralenwerk samenbrengt in juwelen waarvan er telkens maar één bestaat.'],
 ['Unieke juwelen van Galline','Bekijk de handgemaakte juwelen van Galline per collectie. Ontdek de stenen, materialen en technieken achter elk ontwerp.'],
-['Juwelen op maat in België','Kies een juweel, een kleur en je favoriete stenen. Deel je ideeën met Galline voor een uniek ontwerp op maat.'],
+['Een juweel op maat met natuursteen in België', 'Van zwarte onyx tot warme citrien. Bekijk eerdere ontwerpen en deel je idee met Galline voor een uniek juweel op maat, met de hand gemaakt in België.'],
 ['Galline, de ontwerpster achter GEMIQUE','Maak kennis met Galline en ontdek hoe haar liefde voor edelstenen en ambacht vorm krijgt in haar juwelen.'],
 ['Contact met het juwelenatelier','Stel een vraag over een juweel of bespreek je idee voor een persoonlijk ontwerp met het atelier van GEMIQUE in België.'],
 ['Beschikbare handgemaakte juwelen','Bekijk welke unieke juwelen van Galline momenteel verkrijgbaar zijn en ontdek de prijs en details van elk stuk.']],
 en:[
-['Handmade Jewellery from Belgium','Discover one-of-a-kind jewellery by Galline. Each piece is handcrafted in Belgium, from the first stone to the last bead.'],
+['Handmade Natural Stone Jewellery from Belgium', 'Explore one-of-a-kind jewellery handmade by Galline in Belgium. Browse past creations or request a custom piece inspired by a natural stone you love.'],
 ['Our Philosophy','Explore how Galline combines gemstones, colour and intricate beadwork to create each design only once.'],
 ['One-of-a-Kind Jewellery by Galline','Explore handcrafted jewellery by collection and discover the gemstones, materials and techniques behind each piece.'],
-['Bespoke Jewellery in Belgium','Choose colours, stones and a jewellery style. Share your ideas with Galline for a piece designed just for you.'],
+['Custom Gemstone Jewellery in Belgium', 'Explore necklaces with onyx, agate and citrine. Share a stone, colour or sketch with Galline to enquire about a one-of-a-kind piece handmade in Belgium.'],
 ['Galline, the Artist Behind GEMIQUE','Meet Galline and discover the craft behind her handmade gemstone jewellery in Belgium.'],
 ['Contact the Jewellery Atelier','Ask about a creation or discuss a bespoke jewellery design with the GEMIQUE atelier in Belgium.'],
 ['Available Handmade Jewellery','Discover the unique creations by Galline currently available, with prices and details for each piece.']],

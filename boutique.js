@@ -8,8 +8,8 @@ const updates={
 }
 const copy={
 nl:[
-'Een juweel op maat, met de hand gemaakt in België',
-'Juwelen op maat beginnen met jouw idee. Kies een vorm, kleur of steen en vertel Galline wat het juweel voor jou betekent.',
+'Laat Galline een uniek juweel met natuurstenen voor je maken',
+'Galline maakt jouw juweel met de hand in België. Kies een natuursteen, vertrek van een kleur of laat de keuze aan haar. Je kunt ook een foto meesturen.',
 'Hoe gaat het in zijn werk?', 'Doorloop de stappen en stuur je idee door. Galline bespreekt de details met je voor het ontwerp wordt vastgelegd.',
 'Welke stenen en materialen zijn mogelijk?', 'Je kunt een voorkeur voor een edelsteen, kleur of materiaal aangeven. Galline bekijkt welke combinatie en techniek bij het ontwerp passen.',
 'Hoelang duurt het?', 'De uitvoering en de beschikbaarheid van de materialen bepalen de termijn. Die spreken we per juweel met je af.',
@@ -18,8 +18,8 @@ nl:[
 'Nieuwe creaties in wording. Elk juweel vraagt tijd. Binnenkort vind je hier de eerste beschikbare stukken.',
 'Ontdek onze creaties','Liever een eigen ontwerp? Vertel Galline je idee','Soort juweel','Beschikbare juwelen'],
 en:[
-'Bespoke jewellery, handmade in Belgium',
-'Start with a shape, a colour or a stone. Tell Galline what you want your piece to mean to you.',
+'Ask Galline to design a piece with natural stones for you',
+'Galline makes your piece by hand in Belgium. Choose a natural stone, start with a colour or leave the choice to her. You can also share a photo.',
 'How does it work?', 'Follow the steps and send your idea. Galline will discuss the details with you before finalising the design.',
 'Which gemstones and materials can I choose?', 'Share your preferences for stones, colours and materials. Galline will explore which combinations and techniques suit your design.',
 'How long will it take?', 'Timing depends on the work involved and the availability of materials. We agree on a timeframe for each piece with you.',
@@ -77,6 +77,16 @@ export function enhance(body,route,state){
  .replace(/(<template id="gm-atelier">[\s\S]*?<form[^>]*>)/,'$1<p style="line-height:1.6">'+after+'</p>')
  .replace('GEMIQUE · PRIVATE ATELIER',state.lang==='bg'?'GEMIQUE · ЧАСТНО АТЕЛИЕ':'GEMIQUE · PRIVATE ATELIER')
  if(route==='/atelier'){
+ const examples = {
+  nl: ['Een juweel op maat met natuursteen','Laat je inspireren door twee eerdere halskettingen van Galline', 'Nocturne met zwarte onyx', 'Solstice met agaat en citrien', 'Galline maakt elk ontwerp maar één keer. Na je aanvraag bespreekt ze je idee met je via e-mail.'],
+  en: ['Custom natural stone jewellery','Take inspiration from two necklaces in Galline’s portfolio', 'Nocturne in black onyx', 'Solstice in agate and citrine', 'Galline never repeats a design. After you enquire, she’ll email you to discuss your idea.']
+ }[state.lang]
+ if(examples){
+  const [heading,lead,onyx,agate,next]=examples
+  const and=state.lang==='nl'?'en':'and'
+  const inspiration=`<h2 style="font:normal 1.4rem/1.35 Georgia">${heading}</h2><p>${lead}: <a class="gm-link" href="/creations?piece=478656e6-3bab-44fe-b39c-a95cc6b63b22">${onyx}</a> ${and} <a class="gm-link" href="/creations?piece=b3d7f8e6-52f4-46ef-86c7-c01d2f9eeeea">${agate}</a>. ${next}</p>`
+  body=body.replace('</main>',()=>'<section class="atelier-info">'+inspiration+'</section></main>')
+ }
  const faq=[2,4,6,8,10].map(i=>'<details><summary><h2>'+c[i]+'</h2></summary><p>'+c[i+1]+(i===2?' '+after:'')+'</p></details>').join('')
  body=body.replace(/(<h1>[^<]*<\/h1>)<p>[^<]*<\/p>/,'$1<p style="max-width:48ch;margin:1em auto;line-height:1.6">'+c[1]+'</p>')
  .replace('<h2 id="step-title"></h2>','<h2 id="step-title">'+c[15]+'</h2>')

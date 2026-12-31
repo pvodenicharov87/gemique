@@ -67,6 +67,9 @@ export function discover(body,l,route,x,esc,cat,url,row,related){
  const images=x?(x.photos||[]).map((_,i)=>imageURL(x,i)):[]
  const graph=[org,artist]
  const page={'@type':route==='/artist'?'ProfilePage':!x&&['/creations','/available'].includes(route)?'CollectionPage':'WebPage','@id':url+'#page',url,name:title,inLanguage:l,description:brief,publisher:{'@id':org['@id']}}
+ if(route==='/atelier' && ['nl','en'].includes(l)){
+  page.mainEntity={'@type':'Service',name:l==='nl'?'Juwelen op maat met natuurstenen':'Custom natural stone jewellery',provider:{'@id':artist['@id']},brand:{'@id':org['@id']},url,description:brief}
+ }
  if(route==='/artist')page.mainEntity={'@id':artist['@id']}
  if(route==='/')graph.push({'@type':'WebSite',name:'GEMIQUE',url:root+'/',publisher:{'@id':org['@id']}})
  if(x){
